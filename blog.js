@@ -10,7 +10,7 @@
 //   slug: adresa-e-artikullit   <- opsionale; ndryshe merret nga emri i skedarit
 //   draft: true                 <- true = i fshehur. Hiqe ose vendose false kur je gati ta publikosh.
 //   ---
-//   Trupi ne Markdown: ## nenkrere, paragrafe, - lista, 1. lista, **te trasha**, *pjerrta*, [lidhje](https://...)
+//   Trupi ne Markdown: ## nenkrere, paragrafe, - lista, 1. lista, **te trasha**, *pjerrta*, [lidhje](https://...), ![imazh](/img/blog/emri.png)
 //
 // Nese dosja nuk ekziston ose s'ka asnje artikull te publikuar, /blog shfaq blog.html statik si me pare.
 const fs = require('fs');
@@ -18,9 +18,9 @@ const path = require('path');
 
 const BAZA = 'https://phronexusai.com';
 // Ftesa ne fund te cdo artikulli. Perputhet me faqen kryesore; ndryshoje ketu nese ndryshon oferta.
-const CTA_TITULLI = 'Try PhronexusAI free for 3 months';
-const CTA_TEKSTI = 'PhronexusAI is a cross-promotion network for SaaS: your ad appears on complementary SaaS sites, shown to their existing visitors, and businesses in your own category are excluded automatically. Card required, charged only after the trial.';
-const CTA_LIDHJA = '/app';
+const CTA_TITULLI = 'Try PhronexusAI free';
+const CTA_TEKSTI = 'PhronexusAI is a cross-promotion network for SaaS and online businesses: your ad appears on complementary sites, shown to their existing visitors, and competitors are excluded automatically. Free plan, no credit card.';
+const CTA_LIDHJA = '/login?tab=reg';
 
 const config = { publicDir: path.join(__dirname, 'public'), contentDir: path.join(__dirname, 'content', 'blog') };
 let cache = null;
@@ -36,6 +36,11 @@ function inline(raw, brendaLidhjes) {
   const ruaj = html => { mban.push(html); return '\u0001' + (mban.length - 1) + '\u0001'; };
   let s = String(raw).replace(/\u0001/g, '');
   s = s.replace(/`([^`]+)`/g, (m, k) => ruaj('<code>' + esc(k) + '</code>'));
+  // Imazhe: ![pershkrimi](/img/blog/emri.png) — vetem adresa te brendshme (/...) ose https
+  s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (m, alt, url) => {
+    if (!/^(https:\/\/|\/)/i.test(url)) return '';
+    return ruaj('<img src="' + esc(url) + '" alt="' + esc(alt) + '" loading="lazy" decoding="async">');
+  });
   if (!brendaLidhjes) {
     s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, tekst, url) => {
       if (!/^(https?:\/\/|\/)/i.test(url)) return tekst; // vetem http(s) dhe lidhje te brendshme; "javascript:" etj. hidhen
@@ -170,7 +175,7 @@ function sitemapRreshta() {
 const MUAJT = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 function formatoData(d) { const [v, m, dt] = d.split('-').map(Number); return MUAJT[m - 1] + ' ' + dt + ', ' + v; }
 
-const CSS_BLOG = '.nav .links a.btn.cta{color:#06121f}.nav .links a.btn{white-space:nowrap}.legal h1{line-height:1.2}.legal h2,.legal h3{line-height:1.3}.legal h3{font-size:18px;margin:26px 0 8px}.legal ul,.legal ol{padding-left:22px}.legal li{margin:6px 0}' +
+const CSS_BLOG = '.legal img{display:block;max-width:100%;height:auto;margin:22px 0 6px;border-radius:12px;border:1px solid rgba(255,255,255,.08)}' + '.nav .links a.btn.cta{color:#06121f}.nav .links a.btn{white-space:nowrap}.legal h1{line-height:1.2}.legal h2,.legal h3{line-height:1.3}.legal h3{font-size:18px;margin:26px 0 8px}.legal ul,.legal ol{padding-left:22px}.legal li{margin:6px 0}' +
   '.legal blockquote{border-left:3px solid var(--acc);margin:20px 0;padding:2px 18px}.legal code{background:#161b22;padding:2px 6px;border-radius:5px;font-size:14px}' +
   '.legal pre{background:#161b22;padding:16px;border-radius:10px;overflow:auto}.legal pre code{padding:0;background:none}' +
   '.legal .eyebrow a{color:var(--acc)}.bcta{margin-top:48px}.bcta h2{margin-top:0}.bcta p{max-width:560px;margin:0 auto 22px}' +
