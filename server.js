@@ -2492,7 +2492,7 @@ function imyrJsHandler(req, res) {
 }
 app.get('/sitemap.xml', (req, res) => {
   res.type('application/xml');
-  const faqet = ['/', '/b2b-cross-promotion', '/co-marketing-network', '/free-advertising-for-saas', '/email-outreach', '/how-it-works', '/apps', '/transcription', '/about', '/ai-matching', '/formate-ai', '/gjurmimi-analitika', '/ekipet-rolet', '/blog', '/resources', '/login', '/claude', '/contact', '/terms', '/privacy', '/refund'];
+  const faqet = ['/', '/b2b-cross-promotion', '/co-marketing-network', '/free-advertising-for-saas', '/facebook-ads-alternative', '/email-outreach', '/how-it-works', '/apps', '/transcription', '/about', '/ai-matching', '/formate-ai', '/gjurmimi-analitika', '/ekipet-rolet', '/blog', '/resources', '/login', '/claude', '/contact', '/terms', '/privacy', '/refund'];
   const sot = new Date().toISOString().slice(0, 10);
   // Artikujt e blogut (vetem ata te publikuar); nese blog.js mungon, sitemap-i mbetet si me pare.
   let blogRreshta = [];
@@ -3855,6 +3855,7 @@ app.get('/email-outreach', (req, res) => res.sendFile(path.join(__dirname, 'publ
 app.get('/b2b-cross-promotion', (req, res) => res.sendFile(path.join(__dirname, 'public', 'b2b-cross-promotion.html')));
 app.get('/co-marketing-network', (req, res) => res.sendFile(path.join(__dirname, 'public', 'co-marketing-network.html')));
 app.get('/free-advertising-for-saas', (req, res) => res.sendFile(path.join(__dirname, 'public', 'free-advertising-for-saas.html')));
+app.get('/facebook-ads-alternative', (req, res) => res.sendFile(path.join(__dirname, 'public', 'facebook-ads-alternative.html')));
 app.get('/si-funksionon', (req, res) => res.sendFile(path.join(__dirname, 'public', 'si-funksionon.html')));
 app.get('/how-it-works', (req, res) => res.sendFile(path.join(__dirname, 'public', 'si-funksionon.html')));
 app.get('/formate-ai', (req, res) => res.sendFile(path.join(__dirname, 'public', 'formate-ai.html')));
