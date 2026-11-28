@@ -214,8 +214,8 @@ function pxaThemeToggle(){
       <a href="/contact" class="pxa-navlink">Contact</a>
     </nav>
     <div class="pxa-navauth">
-      <button class="pxa-btn-ghost" onclick="hapModal('hyr')">Log in</button>
-      <button class="pxa-btn-primary" onclick="sessionStorage.removeItem('preferuarModaliteti');hapModal('reg')">Sign Up Free</button>
+      <button class="pxa-btn-ghost" onclick="location.href='/login'">Log in</button>
+      <button class="pxa-btn-primary" onclick="sessionStorage.removeItem('preferuarModaliteti');location.href='/login?tab=reg'">Sign Up Free</button>
     </div>
     <button class="pxa-navburger" onclick="document.getElementById('pxaMobileMenu').classList.toggle('hide')" aria-label="Menu">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
@@ -228,34 +228,12 @@ function pxaThemeToggle(){
     <a href="/about" class="pxa-navlink" style="display:block;padding:10px 0;">About Us</a>
     <a href="/contact" class="pxa-navlink" style="display:block;padding:10px 0;">Contact</a>
     <div style="display:flex;flex-direction:column;gap:8px;padding-top:12px;border-top:1px solid rgba(255,255,255,.08);margin-top:8px;">
-      <button class="pxa-btn-ghost" style="border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:10px;" onclick="hapModal('hyr')">Log in</button>
-      <button class="pxa-btn-primary" onclick="sessionStorage.removeItem('preferuarModaliteti');hapModal('reg')">Sign Up Free</button>
+      <button class="pxa-btn-ghost" style="border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:10px;" onclick="location.href='/login'">Log in</button>
+      <button class="pxa-btn-primary" onclick="sessionStorage.removeItem('preferuarModaliteti');location.href='/login?tab=reg'">Sign Up Free</button>
     </div>
   </div>
 </header>
 
-<!-- ═══ HAPESIRA E PARE: SHERBIMI FALAS — tani ka faqen e vet (/email-outreach); ketu mbetet vetem hyrja e dukshme ═══ -->
-<section id="free-tool" style="padding:100px 24px 8px;"><!-- 100px = shiriti i siperm (36px) + menuja fikse (52px) + 12px -->
-  <style>
-  .pxa-eo{max-width:1180px;margin:0 auto;border:1px solid rgba(59,110,240,.35);background:linear-gradient(135deg,rgba(59,110,240,.14),rgba(34,211,238,.07));border-radius:16px;padding:22px 26px;display:flex;gap:22px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-  .pxa-eo-tag{display:inline-block;font-size:11px;font-family:monospace;letter-spacing:.14em;text-transform:uppercase;color:#22d3ee;margin-bottom:6px}
-  .pxa-eo-t{font-family:var(--pxa-font-d);font-size:clamp(1.4rem,2.6vw,1.9rem);font-weight:700;color:var(--pxa-txt);margin:0 0 6px;line-height:1.15}
-  .pxa-eo-d{margin:0;font-size:14.5px;line-height:1.6;color:var(--pxa-txt-mut);max-width:680px}
-  .pxa-eo-btn{flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;background:var(--pxa-blue);color:#fff;font-weight:600;font-size:15px;padding:13px 22px;border-radius:10px;text-decoration:none;white-space:nowrap}
-  .pxa-eo-btn:hover{filter:brightness(1.1)}
-  @media (max-width:640px){.pxa-eo{padding:18px}.pxa-eo-btn{width:100%;justify-content:center}}
-  </style>
-  <div class="pxa-eo">
-    <div>
-      <span class="pxa-eo-tag">Free tool · no credit card</span>
-      <p class="pxa-eo-t">Free B2B email outreach to new businesses</p>
-      <p class="pxa-eo-d">AI writes your outreach email. Pick verified B2B companies from our directory — including newly launched businesses — and send. No contact list needed, 3 free emails per domain.</p>
-    </div>
-    <a class="pxa-eo-btn" href="/email-outreach">Start free email outreach
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
-  </div>
-</section>
-<!-- ═══ FUND I HAPESIRES SE PARE ═══ -->
 
 <!-- HERO -->
 <section class="pxa-hero">
@@ -282,6 +260,13 @@ function pxaThemeToggle(){
         <div class="pxa-trust-item"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.4 7.2H22l-6 4.6L18.4 21 12 16.4 5.6 21 8 13.8 2 9.2h7.6z"/></svg>Weighted auction or balance — you choose</div>
         <div class="pxa-trust-item"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>Guaranteed data privacy</div>
       </div>
+      <!-- Sherbimi falas i email-eve: shirit i holle (ka faqen e vet /email-outreach) -->
+      <a href="/email-outreach" class="pxa-eo-mini"><span class="pxa-eo-mini-tag">New · Free tool</span><span>B2B email outreach to newly launched businesses</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+      <style>
+      .pxa-eo-mini{display:inline-flex;align-items:center;gap:10px;margin-top:22px;padding:8px 14px 8px 8px;border:1px solid rgba(59,110,240,.35);border-radius:999px;background:rgba(59,110,240,.08);color:var(--pxa-txt-mut);font-size:13.5px;text-decoration:none;max-width:100%;}
+      .pxa-eo-mini:hover{color:var(--pxa-txt);border-color:rgba(59,110,240,.6);}
+      .pxa-eo-mini-tag{flex:0 0 auto;font-size:11px;font-family:monospace;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:var(--pxa-blue);padding:3px 8px;border-radius:999px;}
+      </style>
     </div>
 
     <!-- Hero dashboard mockup -->
