@@ -250,8 +250,8 @@ function renderListe(lista) {
     '<a class="tile bpost" href="/blog/' + esc(a.slug) + '"><p class="bm mut">' + esc(formatoData(a.data)) + ' · ' + a.minuta + ' min read</p><h3>' + esc(a.titulli) +
     '</h3><p class="mut">' + esc(a.pershkrimi) + '</p><span class="br">Read article →</span></a>').join('\n');
   return faqe({
-    titulli: 'Blog — PhronexusAI',
-    pershkrimi: 'Thoughts on SaaS growth, cross-promotion, and building PhronexusAI in public.',
+    titulli: 'Blog — How to Advertise Your Business for Free and Get More Customers',
+    pershkrimi: 'Practical guides on free and low-cost advertising for online businesses and SaaS: how to get customers without an ad budget, with real data and examples.',
     canonical: BAZA + '/blog',
     trupi: '<section class="sec dark"><div class="container center"><p class="eyebrow">Blog</p><h1 style="font-size:36px;margin:0 0 16px;letter-spacing:-.02em;">PhronexusAI Blog</h1>' +
       '<p class="lead mut" style="max-width:600px;margin:0 auto;">Practical notes on SaaS growth without ad spend, cross-promotion strategy, and building PhronexusAI in public.</p></div></section>\n' +
