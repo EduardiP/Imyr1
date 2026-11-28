@@ -2492,7 +2492,7 @@ function imyrJsHandler(req, res) {
 }
 app.get('/sitemap.xml', (req, res) => {
   res.type('application/xml');
-  const faqet = ['/', '/b2b-cross-promotion', '/co-marketing-network', '/free-advertising-for-saas', '/email-outreach', '/how-it-works', '/apps', '/transcription', '/about', '/ai-matching', '/formate-ai', '/gjurmimi-analitika', '/ekipet-rolet', '/blog', '/resources', '/claude', '/contact', '/terms', '/privacy', '/refund'];
+  const faqet = ['/', '/b2b-cross-promotion', '/co-marketing-network', '/free-advertising-for-saas', '/email-outreach', '/how-it-works', '/apps', '/transcription', '/about', '/ai-matching', '/formate-ai', '/gjurmimi-analitika', '/ekipet-rolet', '/blog', '/resources', '/login', '/claude', '/contact', '/terms', '/privacy', '/refund'];
   const sot = new Date().toISOString().slice(0, 10);
   // Artikujt e blogut (vetem ata te publikuar); nese blog.js mungon, sitemap-i mbetet si me pare.
   let blogRreshta = [];
@@ -3864,6 +3864,7 @@ app.get('/tracking-analytics', (req, res) => res.sendFile(path.join(__dirname, '
 app.get('/ekipet-rolet', (req, res) => res.sendFile(path.join(__dirname, 'public', 'ekipet-rolet.html')));
 app.get('/teams-roles', (req, res) => res.sendFile(path.join(__dirname, 'public', 'ekipet-rolet.html')));
 app.get('/ai-matching', (req, res) => res.sendFile(path.join(__dirname, 'public', 'ai-matching.html')));
+app.get(['/login', '/signup'], (req, res) => res.sendFile(path.join(__dirname, 'public', 'login.html'))); // faqja e vertete e hyrjes (/signup hap regjistrimin nga ?tab=reg ose nga linku)
 // ---- BLOG (fillim) ---- artikujt jane skedare .md te dosja content/blog (shih blog.js). Pa artikuj te publikuar, /blog shfaq blog.html statik.
 try {
   require('./blog')(app, { publicDir: path.join(__dirname, 'public'), contentDir: path.join(__dirname, 'content', 'blog') });
