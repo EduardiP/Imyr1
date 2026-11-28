@@ -31,7 +31,7 @@ A few more pairs that work the same way:
 
 The pattern is always the same. Same customer, different job, no overlap.
 
-![Diagram: an email sending tool and an email finder show each other's ads through PhronexusAI, while competitors are excluded](/img/blog/cross-promotion-how-it-works.png)
+![Diagram: an email sending tool and an email finder show each other's ads through PhronexusAI, while competitors are excluded](/img/blog/imgcross-promotion-how-it-works.png)
 
 *How cross-promotion works: same customers, different products, no competitors.*
 
