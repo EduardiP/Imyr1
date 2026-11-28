@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-W8EJB064YD"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-W8EJB064YD', { page_location: location.href });
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Log in or Sign up — PhronexusAI</title>
+<meta name="description" content="Log in or create your free PhronexusAI account. Swap ads with complementary, non-competing businesses and grow without an ad budget. No credit card.">
+<link rel="canonical" href="https://phronexusai.com/login">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/favicon-192.png">
+<link rel="stylesheet" href="/css/style.css?v=83">
+<link rel="stylesheet" href="/css/design-new.css?v=4">
+<!-- login.html — faqja e vertete e hyrjes / regjistrimit (/login, /login?tab=reg). Perdor te njejtat API si dritarja e faqes kryesore
+     (/api/hyr, /api/regjistrohu, /auth/google). Pas hyrjes se suksesshme kalon te faqja kryesore (/), ku hapet paneli. -->
+<style>
+  body{margin:0;background:var(--pxa-bg2);}
+  .lg-top{display:flex;align-items:center;justify-content:space-between;max-width:1180px;margin:0 auto;padding:20px 24px;}
+  .lg-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--pxa-txt);font-family:var(--pxa-font-d);font-weight:700;font-size:20px;letter-spacing:.04em;}
+  .lg-brand img{border-radius:7px;}
+  .lg-brand span span{color:var(--pxa-blue);}
+  .lg-back{color:var(--pxa-txt-mut);font-size:14px;text-decoration:none;}
+  .lg-back:hover{color:var(--pxa-txt);}
+  .lg-grid{max-width:1180px;margin:0 auto;padding:24px 24px 64px;display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:start;}
+  .lg-eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-family:monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--pxa-cyan);margin-bottom:14px;}
+  .lg-h1{font-family:var(--pxa-font-d);font-size:clamp(2.2rem,4.4vw,3.4rem);line-height:1.02;font-weight:800;margin:0 0 16px;color:var(--pxa-txt);}
+  .lg-h1 em{font-style:normal;background:linear-gradient(90deg,var(--pxa-blue),var(--pxa-cyan));-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .lg-lead{font-size:16px;line-height:1.65;color:var(--pxa-txt-mut);margin:0 0 26px;max-width:560px;}
+  .lg-list{list-style:none;margin:0 0 28px;padding:0;display:grid;gap:14px;}
+  .lg-list li{display:flex;gap:12px;align-items:flex-start;font-size:15px;line-height:1.55;color:var(--pxa-txt-mut);}
+  .lg-list b{color:var(--pxa-txt);}
+  .lg-ic{flex:0 0 26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:rgba(59,110,240,.14);color:var(--pxa-blue);font-weight:700;font-size:14px;}
+  .lg-ex{border:1px solid var(--pxa-line2);border-left:3px solid var(--pxa-blue);border-radius:10px;padding:14px 16px;font-size:14px;line-height:1.6;color:var(--pxa-txt-mut);max-width:560px;}
+  .lg-ex b{color:var(--pxa-txt);}
+  .lg-card{background:var(--pxa-card);border:1px solid var(--pxa-line2);border-radius:16px;padding:28px;box-shadow:0 20px 60px rgba(0,0,0,.35);}
+  .lg-card h2{font-family:var(--pxa-font-d);font-size:28px;margin:0 0 4px;color:var(--pxa-txt);}
+  .lg-card .lg-sub{margin:0 0 18px;font-size:14px;color:var(--pxa-txt-mut);}
+  .lg-card label{display:block;font-size:13px;color:var(--pxa-txt-mut);margin:12px 0 6px;}
+  .lg-card input[type=email],.lg-card input[type=password],.lg-card input:not([type]){width:100%;box-sizing:border-box;padding:11px 12px;border-radius:10px;border:1px solid var(--pxa-line2);background:var(--pxa-inner);color:var(--pxa-txt);font-size:14px;font-family:inherit;}
+  .lg-card .kushte-check{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;line-height:1.5;color:var(--pxa-txt-mut);margin:10px 0 0;}
+  .lg-card .kushte-check input{margin:3px 0 0;width:auto;flex:0 0 auto;}
+  .lg-card .kushte-mini{font-size:12.5px;color:var(--pxa-txt-dim);margin:8px 0 0;text-align:center;}
+  .lg-card .kushte-check a{color:var(--pxa-blue);}
+  .lg-foot{max-width:1180px;margin:0 auto;padding:0 24px 40px;display:flex;gap:18px;flex-wrap:wrap;font-size:13px;}
+  .lg-foot a{color:var(--pxa-txt-dim);text-decoration:none;}
+  .lg-foot a:hover{color:var(--pxa-txt);}
+  @media (max-width:900px){ .lg-grid{grid-template-columns:1fr;gap:32px;} .lg-card{order:-1;} }
+</style>
+</head>
+<body>
+<div class="pxa-root" id="lgRoot">
+  <header class="lg-top">
+    <a href="/" class="lg-brand"><img src="/favicon-192.png" width="28" height="28" alt=""><span>PHRONEXUS <span>AI</span></span></a>
+    <a href="/" class="lg-back">← Back to home</a>
+  </header>
+
+  <main class="lg-grid">
+    <section>
+      <div class="lg-eyebrow">Free cross-promotion network</div>
+      <h1 class="lg-h1">Promote each other.<br><em>Grow without an ad budget.</em></h1>
+      <p class="lg-lead">PhronexusAI connects you with complementary businesses that share your audience. You show their ads on your website, they show yours. No ad spend, and your competitors never show up in your audience.</p>
+      <ul class="lg-list">
+        <li><span class="lg-ic">€0</span><span><b>Free plan, no credit card.</b> Create your account and start for free. Upgrade only if you want more.</span></li>
+        <li><span class="lg-ic">✓</span><span><b>Only non-competing partners.</b> AI matches you with businesses whose customers need what you offer. Competitors are always blocked.</span></li>
+        <li><span class="lg-ic">✓</span><span><b>You stay in control.</b> Every ad shown on your site needs your approval.</span></li>
+        <li><span class="lg-ic">5′</span><span><b>Setup in about 5 minutes.</b> One line of code, or our WordPress plugin. Enter your website and AI prepares your profile and first ad.</span></li>
+      </ul>
+      <div class="lg-ex"><b>Example:</b> an invoicing app shows a time-tracking tool to its users. They track their hours, then come back to send the invoice. Both products get new customers, for free.</div>
+    </section>
+
+    <section class="lg-card">
+      <h2 id="lgTitulli">Welcome back</h2>
+      <p class="lg-sub" id="lgNen">Log in to your PhronexusAI account.</p>
+      <button class="gbtn" onclick="hyrGoogle()">
+        <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.84 14.1a6.6 6.6 0 0 1 0-4.2V7.06H2.18a11 11 0 0 0 0 9.88l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84C6.71 7.31 9.14 5.38 12 5.38z"/></svg>
+        Continue with Google
+      </button>
+      <p class="kushte-mini">New here? You'll be asked to accept the Terms after your first sign-in.</p>
+      <div class="ndaresi"><span>or</span></div>
+      <div class="tabs">
+        <div class="tab active" id="tabHyr" onclick="hapModal('hyr')">Log in</div>
+        <div class="tab" id="tabReg" onclick="hapModal('reg')">Sign up free</div>
+      </div>
+      <div id="formHyr">
+        <label for="h_email">Email</label><input id="h_email" type="email" placeholder="email@business.com" autocomplete="email">
+        <label for="h_pass">Password</label><input id="h_pass" type="password" placeholder="••••••" autocomplete="current-password">
+        <button class="primary" id="btnHyr" onclick="hyr()">Log in</button>
+      </div>
+      <div id="formReg" class="hide">
+        <label for="r_emri">Business name</label><input id="r_emri" placeholder="My Business" autocomplete="organization">
+        <label for="r_email">Email</label><input id="r_email" type="email" placeholder="email@business.com" autocomplete="email">
+        <label for="r_pass">Password (min 6)</label><input id="r_pass" type="password" placeholder="••••••" autocomplete="new-password">
+        <label class="kushte-check"><input type="checkbox" id="r_kushte"> <span>I accept the <a href="/terms" target="_blank">Terms</a>, <a href="/privacy" target="_blank">Privacy Policy</a>, and data processing for the service to function (reciprocal ad display and statistics).</span></label>
+        <label class="kushte-check"><input type="checkbox" id="r_promovim"> <span>I allow PhronexusAI to also show its own promotion in my ad space, alongside other participating businesses. <span style="color:#3b6ef0;font-weight:600;">(recommended)</span></span></label>
+        <label class="kushte-check"><input type="checkbox" id="r_oferta"> <span>I want to receive offers and news from PhronexusAI. <span class="mut">(optional)</span></span></label>
+        <button class="primary" id="btnReg" onclick="regjistrohu()">Create free account</button>
+      </div>
+      <div class="msg" id="msg"></div>
+    </section>
+  </main>
+
+  <footer class="lg-foot">
+    <a href="/">Home</a><a href="/how-it-works">How it works</a><a href="/resources">Resources</a><a href="/contact">Contact</a><a href="/terms">Terms</a><a href="/privacy">Privacy Policy</a>
+  </footer>
+</div>
+
+<script>
+// Tema (e njejta zgjedhje si faqja kryesore)
+try{ if(localStorage.getItem('pxa_theme')==='light'){ document.body.classList.add('pxa-light'); document.getElementById('lgRoot').classList.add('pxa-light'); } }catch(e){}
+function $(id){ return document.getElementById(id); }
+function msg(t,ok){ const m=$('msg'); m.textContent=t; m.className='msg '+(ok?'ok':'err'); }
+// hapModal / hyrGoogle kane te njejtin emer si ne faqen kryesore, qe gjurmimi i regjistrimit (signup_open, signup_google_start) te punoje njesoj.
+function hapModal(k){
+  $('formHyr').classList.toggle('hide', k!=='hyr');
+  $('formReg').classList.toggle('hide', k!=='reg');
+  $('tabHyr').classList.toggle('active', k==='hyr');
+  $('tabReg').classList.toggle('active', k==='reg');
+  $('lgTitulli').textContent = k==='reg' ? 'Create your free account' : 'Welcome back';
+  $('lgNen').textContent = k==='reg' ? 'Free plan, no credit card. Takes about a minute.' : 'Log in to your PhronexusAI account.';
+  $('msg').textContent='';
+}
+function hyrGoogle(){ location.href='/auth/google'; }
+async function hyr(){
+  $('btnHyr').disabled=true;
+  try{
+    const r=await(await fetch('/api/hyr',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({email:$('h_email').value.trim(),fjalekalimi:$('h_pass').value})})).json();
+    if(r.error){ msg(r.error); $('btnHyr').disabled=false; return; }
+    location.href='/';
+  }catch(e){ msg('Error: '+e.message); $('btnHyr').disabled=false; }
+}
+async function regjistrohu(){
+  $('btnReg').disabled=true;
+  try{
+    if(!$('r_kushte').checked){ msg('Please accept the Terms and Privacy Policy to continue.'); $('btnReg').disabled=false; return; }
+    const body={emri:$('r_emri').value.trim(),email:$('r_email').value.trim(),fjalekalimi:$('r_pass').value,
+      kushtet:true, oferta:$('r_oferta').checked, lejonPromovim:$('r_promovim').checked};
+    if(!body.emri||!body.email||!body.fjalekalimi){ msg('Please fill in your name, email, and password.'); $('btnReg').disabled=false; return; }
+    const r=await(await fetch('/api/regjistrohu',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})).json();
+    if(r.error){ msg(r.error); $('btnReg').disabled=false; return; }
+    try{ if(typeof window.lintrk==='function') window.lintrk('track', { conversion_id: 31342113 }); }catch(e){}
+    try{ if(typeof window.gr==='function') window.gr('track', 'conversion', { email: body.email }); }catch(e){}
+    // Konvertimi i Google Ads / Microsoft dergohet nga cookie px_signup (edhe ketu, edhe ne faqen kryesore, vetem nje here)
+    setTimeout(()=>{ location.href='/'; }, 1600);
+  }catch(e){ msg('Error: '+e.message); $('btnReg').disabled=false; }
+}
+document.addEventListener('keydown', e=>{ if(e.key!=='Enter') return; if(!$('formHyr').classList.contains('hide')) hyr(); else if(e.target && e.target.type!=='checkbox') regjistrohu(); });
+// Hapja: /login?tab=reg hap regjistrimin. Nese je i loguar, kalon direkt te paneli.
+(function(){
+  var p=new URLSearchParams(location.search); var t=p.get('tab');
+  if(t==='reg' || t==='signup') hapModal('reg');
+  fetch('/api/une').then(function(r){ if(r.ok) location.replace('/'); }).catch(function(){});
+})();
+</script>
+<script>(function (w, d, s, p, t) { w.gr = w.gr || function () { w.gr.ce = 60; w.gr.q = w.gr.q || []; w.gr.q.push(arguments); }; p = d.getElementsByTagName(s)[0]; t = d.createElement(s); t.async = true; t.src = "https://script.getreditus.com/v2.js"; p.parentNode.insertBefore(t, p); })(window, document, "script"); gr("initCustomer", "76b699bb-435b-40bd-8788-f5e87735b6bb"); gr("track", "pageview");</script>
+<script type="text/javascript">
+_linkedin_partner_id = "10943817";
+window._linkedin_data_partner_ids = window._linkedin_data_partner_ids || [];
+window._linkedin_data_partner_ids.push(_linkedin_partner_id);
+</script><script type="text/javascript">
+(function(l) {
+if (!l){window.lintrk = function(a,b){window.lintrk.q.push([a,b])};
+window.lintrk.q=[]}
+var s = document.getElementsByTagName("script")[0];
+var b = document.createElement("script");
+b.type = "text/javascript";b.async = true;
+b.src = "https://snap.licdn.com/li.lms-analytics/insight.min.js";
+s.parentNode.insertBefore(b, s);})(window.lintrk);
+</script>
+<noscript><img height="1" width="1" style="display:none;" alt="" src="https://px.ads.linkedin.com/collect/?pid=10943817&fmt=gif" /></noscript>
+</body>
+</html>
