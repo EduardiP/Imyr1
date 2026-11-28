@@ -175,12 +175,59 @@ function sitemapRreshta() {
 const MUAJT = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 function formatoData(d) { const [v, m, dt] = d.split('-').map(Number); return MUAJT[m - 1] + ' ' + dt + ', ' + v; }
 
-const CSS_BLOG = '.legal img{display:block;max-width:100%;height:auto;margin:22px 0 6px;border-radius:12px;border:1px solid rgba(255,255,255,.08)}' + '.nav .links a.btn.cta{color:#06121f}.nav .links a.btn{white-space:nowrap}.legal h1{line-height:1.2}.legal h2,.legal h3{line-height:1.3}.legal h3{font-size:18px;margin:26px 0 8px}.legal ul,.legal ol{padding-left:22px}.legal li{margin:6px 0}' +
-  '.legal blockquote{border-left:3px solid var(--acc);margin:20px 0;padding:2px 18px}.legal code{background:#161b22;padding:2px 6px;border-radius:5px;font-size:14px}' +
-  '.legal pre{background:#161b22;padding:16px;border-radius:10px;overflow:auto}.legal pre code{padding:0;background:none}' +
-  '.legal .eyebrow a{color:var(--acc)}.bcta{margin-top:48px}.bcta h2{margin-top:0}.bcta p{max-width:560px;margin:0 auto 22px}' +
-  '.bmore{margin-top:40px}.bmore h2{font-size:18px}.bpost{display:block;color:inherit}.bpost h3{margin:6px 0 8px;font-size:20px}' +
-  '.bpost .bm{font-size:13px;margin:0}.bpost .br{display:inline-block;margin-top:12px;color:var(--acc-d);font-weight:600}';
+const CSS_BLOG = [
+  // Baza dhe tipografia (njesoj me faqen kryesore: Inter, ngjyrat e erreta)
+  'body{background:#070c18;color:#e6edf3;font-family:Inter,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}',
+  // Koka
+  '.bh{position:sticky;top:0;z-index:50;background:rgba(7,12,24,.86);backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,.07)}',
+  '.bh-in{max-width:1240px;margin:0 auto;padding:0 24px;height:68px;display:flex;align-items:center;gap:28px}',
+  '.bh-brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:700;letter-spacing:.06em;font-size:16px}.bh-brand img{border-radius:7px}.bh-brand b{color:#22d3ee;font-weight:700}',
+  '.bh-nav{display:flex;gap:24px;margin-left:12px}.bh-nav a{color:#94a3b8;font-size:14.5px;text-decoration:none}.bh-nav a:hover,.bh-nav a.on{color:#fff}',
+  '.bh-act{margin-left:auto;display:flex;align-items:center;gap:10px}',
+  '.bh-login{color:#cbd5e1;font-size:14.5px;text-decoration:none;padding:9px 14px;border-radius:9px}.bh-login:hover{color:#fff;background:rgba(255,255,255,.05)}',
+  '.bh-cta{background:#3b6ef0;color:#fff;font-weight:600;font-size:14.5px;text-decoration:none;padding:10px 18px;border-radius:9px;white-space:nowrap}.bh-cta:hover{background:#2f5fd6}',
+  '.bh-brand span,.bh-login,.bh-cta{white-space:nowrap}',
+  '@media(max-width:760px){.bh-nav{display:none}.bh-login{padding:9px 8px}}',
+  '@media(max-width:420px){.bh-in{gap:10px;padding:0 16px}.bh-brand span{font-size:14px;letter-spacing:.04em}.bh-cta{padding:9px 12px;font-size:13.5px}.bh-login{font-size:13.5px}}',
+  // Faqja e artikullit: permbajtja (720px, gjeresia me e mire per lexim) + permbajtja e faqes majtas + karta djathtas
+  '.bwrap{max-width:1240px;margin:0 auto;padding:56px 24px 40px;display:grid;grid-template-columns:200px minmax(0,720px) 250px;gap:52px;justify-content:center}',
+  '@media(max-width:1180px){.bwrap{grid-template-columns:minmax(0,720px);padding-top:36px}.btoc,.bside{display:none}}',
+  '.btoc{position:sticky;top:100px;align-self:start;font-size:14px}.btoc p{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#64748b;margin:0 0 12px;font-family:monospace}',
+  '.btoc a{display:block;color:#94a3b8;text-decoration:none;padding:7px 0 7px 12px;border-left:2px solid rgba(255,255,255,.08);line-height:1.4}.btoc a:hover{color:#fff;border-left-color:#3b6ef0}',
+  '.bside{position:sticky;top:100px;align-self:start}',
+  '.bcard{border:1px solid rgba(59,110,240,.4);background:linear-gradient(160deg,rgba(59,110,240,.16),rgba(34,211,238,.05));border-radius:16px;padding:22px}',
+  '.bcard h4{margin:0 0 8px;font-size:18px;color:#fff;line-height:1.3}.bcard p{margin:0 0 16px;font-size:14.5px;line-height:1.6;color:#a9b4c2}',
+  '.bcard a.bbtn{display:block;text-align:center}.bcard small{display:block;margin-top:10px;font-size:12.5px;color:#7d8794;text-align:center}',
+  // Tipografia e artikullit
+  '.bart{min-width:0}.bart .beye{margin:0 0 14px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-family:monospace}.bart .beye a{color:#22d3ee;text-decoration:none}',
+  '.bart h1{font-size:clamp(32px,4.4vw,46px);line-height:1.12;letter-spacing:-.025em;margin:0 0 16px;color:#fff;font-weight:800}',
+  '.bart p.bmeta{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;color:#8b949e;font-size:14px;margin:0 0 34px;padding-bottom:26px;border-bottom:1px solid rgba(255,255,255,.07)}.bmeta b{color:#cbd5e1;font-weight:600}',
+  '.bart p,.bart li{font-size:18px;line-height:1.75;color:#c3ccd7}.bart p{margin:0 0 20px}',
+  '.bart h2{font-size:clamp(24px,2.6vw,30px);line-height:1.25;letter-spacing:-.015em;margin:56px 0 16px;color:#fff;font-weight:750;scroll-margin-top:90px}',
+  '.bart h3{font-size:21px;line-height:1.35;margin:34px 0 10px;color:#fff;font-weight:700;scroll-margin-top:90px}',
+  '.bart strong{color:#fff;font-weight:650}.bart em{color:#dbe3ec}',
+  '.bart a{color:#7aa2ff;text-decoration:underline;text-decoration-color:rgba(122,162,255,.4);text-underline-offset:3px}.bart a:hover{text-decoration-color:#7aa2ff}',
+  '.bart ul,.bart ol{padding-left:22px;margin:0 0 22px}.bart li{margin:8px 0}.bart li::marker{color:#3b6ef0}',
+  '.bart blockquote{border-left:3px solid #3b6ef0;margin:24px 0;padding:4px 20px;color:#dbe3ec}',
+  '.bart code{background:#111a2e;padding:2px 6px;border-radius:5px;font-size:15px}.bart pre{background:#111a2e;padding:16px;border-radius:10px;overflow:auto}.bart pre code{padding:0;background:none}',
+  '.bart img{display:block;max-width:100%;height:auto;margin:30px 0 10px;border-radius:14px;border:1px solid rgba(255,255,255,.08)}',
+  '.bart p.bcap{font-size:14px;line-height:1.5;color:#7d8794;text-align:center;margin:0 0 30px}.bart p.bcap em{color:#7d8794}',
+  '.bart p.bqa{background:linear-gradient(135deg,rgba(59,110,240,.15),rgba(34,211,238,.06));border:1px solid rgba(59,110,240,.38);border-radius:14px;padding:20px 24px;margin:0 0 30px}',
+  '.bbtnp{margin:8px 0 28px!important}',
+  'a.bbtn,.bart a.bbtn{display:inline-flex;align-items:center;gap:8px;background:#3b6ef0;color:#fff;text-decoration:none;font-weight:600;font-size:16px;padding:14px 24px;border-radius:10px;box-shadow:0 8px 24px rgba(59,110,240,.25)}a.bbtn:hover{background:#2f5fd6}',
+  // Thirrja ne fund
+  '.bend{margin:56px 0 0;padding:34px 30px;border-radius:18px;text-align:center;border:1px solid rgba(59,110,240,.4);background:radial-gradient(ellipse at top,rgba(59,110,240,.22),rgba(7,12,24,0) 70%),#0c1427}',
+  '.bend h2{margin:0 0 10px!important;font-size:28px}.bend p{max-width:540px;margin:0 auto 22px!important;font-size:16px!important;color:#a9b4c2!important}.bend small{display:block;margin-top:12px;color:#7d8794;font-size:13px}',
+  '.bmore{margin-top:48px}.bmore h2{font-size:18px!important;margin:0 0 10px!important}.bmore li{font-size:16px!important}',
+  // Lista e blogut
+  '.bpost{display:block;color:inherit}.bpost h3{margin:6px 0 8px;font-size:20px}.bpost .bm{font-size:13px;margin:0}.bpost .br{display:inline-block;margin-top:12px;color:#7aa2ff;font-weight:600}',
+  // Fundi i faqes
+  'footer{background:#050912}'
+].join('');
+
+const KOKA_BLOG = '<header class="bh"><div class="bh-in"><a class="bh-brand" href="/"><img src="/favicon-192.png" width="28" height="28" alt="PhronexusAI logo"><span>PHRONEXUS <b>AI</b></span></a>' +
+  '<nav class="bh-nav"><a href="/how-it-works">How it works</a><a class="on" href="/blog">Blog</a><a href="/resources">Resources</a></nav>' +
+  '<div class="bh-act"><a class="bh-login" href="/login">Log in</a><a class="bh-cta" href="/login?tab=reg">Sign up free</a></div></div></header>\n';
 
 function faqe(o) {
   return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">\n' +
@@ -189,10 +236,11 @@ function faqe(o) {
     '<meta name="robots" content="' + (o.noindex ? 'noindex' : 'index,follow') + '">\n' +
     (o.canonical ? '<link rel="canonical" href="' + esc(o.canonical) + '">\n' : '') +
     (o.meta || '') +
+    '<link rel="icon" type="image/png" href="/favicon-192.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">' +
     '<link rel="stylesheet" href="/css/site.css"><style>' + CSS_BLOG + '</style>' +
     (o.jsonld ? '\n<script type="application/ld+json">' + o.jsonld + '</script>' : '') +
     '</head><body>\n' +
-    '<div class="nav"><div class="container row"><a class="brand" href="/">PhronexusAI</a><div class="links"><a class="hidem" href="/">Home</a><a href="/blog">Blog</a><a class="btn cta" href="/app">Try Free</a></div></div></div>\n' +
+    KOKA_BLOG +
     o.trupi +
     '\n<footer><div class="container"><div class="fbottom"><span>© ' + new Date().getUTCFullYear() + ' PhronexusAI. All rights reserved.</span><span><a href="/privacy" style="color:var(--mut)">Privacy</a> · <a href="/terms" style="color:var(--mut)">Terms</a> · <a href="/contact" style="color:var(--mut)">Contact</a> · <a href="/resources" style="color:var(--mut)">Resources</a></span></div></div></footer>\n</body></html>';
 }
@@ -211,8 +259,18 @@ function renderListe(lista) {
   });
 }
 
+// Pamja e artikullit: "Quick answer" si kuti, shenimet poshte imazheve si titra, dhe lidhja e vetme e trashe si buton.
+function zbukuro(html) {
+  return String(html)
+    .replace(/<p><strong>(Quick answer|TL;DR|Key takeaways?):<\/strong>/i, '<p class="bqa"><strong>$1:</strong>')
+    .replace(/<p><em>([^<]*)<\/em><\/p>/g, '<p class="bcap"><em>$1</em></p>')
+    .replace(/<p><strong><a href="([^"]+)">([^<]+)<\/a><\/strong><\/p>/g, '<p class="bbtnp"><a class="bbtn" href="$1">$2</a></p>');
+}
+
 function renderArtikull(a, lista) {
   const url = BAZA + '/blog/' + a.slug;
+  const toc = [];
+  String(a.html).replace(/<h2 id="([^"]+)">([\s\S]*?)<\/h2>/g, (m, id, t) => { toc.push({ id, tekst: t.replace(/<[^>]*>/g, '') }); return m; });
   const tjera = lista.filter(x => x.slug !== a.slug).slice(0, 2);
   const lidhje = tjera.length
     ? '<div class="bmore"><h2>More from the blog</h2><ul>' + tjera.map(x => '<li><a href="/blog/' + esc(x.slug) + '">' + esc(x.titulli) + '</a></li>').join('') + '</ul></div>'
@@ -227,8 +285,14 @@ function renderArtikull(a, lista) {
     meta: '<meta property="og:type" content="article"><meta property="og:site_name" content="PhronexusAI"><meta property="og:title" content="' + esc(a.titulli) +
       '"><meta property="og:description" content="' + esc(a.pershkrimi) + '"><meta property="og:url" content="' + esc(url) + '"><meta property="article:published_time" content="' + esc(a.data) +
       '"><meta name="twitter:card" content="summary">\n',
-    trupi: '<article class="legal"><p class="eyebrow"><a href="/blog">Blog</a></p><h1>' + esc(a.titulli) + '</h1><p class="upd">' + esc(formatoData(a.data)) + ' · ' + a.minuta + ' min read</p>\n' +
-      a.html + '\n<div class="strip bcta center"><h2>' + esc(CTA_TITULLI) + '</h2><p class="mut">' + esc(CTA_TEKSTI) + '</p><a class="btn cta lg" href="' + esc(CTA_LIDHJA) + '">Start free</a></div>' + lidhje + '</article>'
+    trupi: '<div class="bwrap">' +
+      (toc.length ? '<aside class="btoc"><p>On this page</p>' + toc.map(t => '<a href="#' + t.id + '">' + t.tekst + '</a>').join('') + '</aside>' : '<aside class="btoc"></aside>') +
+      '<article class="bart"><p class="beye"><a href="/blog">Blog</a></p><h1>' + esc(a.titulli) + '</h1>' +
+      '<p class="bmeta"><span>By <b>PhronexusAI team</b></span><span>' + esc(formatoData(a.data)) + '</span><span>' + a.minuta + ' min read</span></p>\n' +
+      zbukuro(a.html) +
+      '\n<div class="bend"><h2>' + esc(CTA_TITULLI) + '</h2><p>' + esc(CTA_TEKSTI) + '</p><a class="bbtn" href="' + esc(CTA_LIDHJA) + '">Start free →</a><small>Free plan · No credit card · Setup in about 5 minutes</small></div>' + lidhje + '</article>' +
+      '<aside class="bside"><div class="bcard"><h4>Grow without an ad budget</h4><p>Swap ads with complementary businesses that share your audience. Competitors are excluded automatically.</p>' +
+      '<a class="bbtn" href="' + esc(CTA_LIDHJA) + '">Start free</a><small>Free plan · No credit card</small></div></aside></div>'
   });
 }
 
