@@ -96,7 +96,7 @@ const UET_HEAD = `<script>
 /* Vizita per dashboard-in e admin-it (cdo faqe publike; te loguarit i perjashton serveri) */
 (function(){try{var k='pxse_seanca',v='';try{v=localStorage.getItem(k)||'';}catch(e){}
 if(!/^[a-f0-9]{32}$/.test(v)){var b=new Uint8Array(16);(window.crypto||window.msCrypto).getRandomValues(b);v=Array.prototype.map.call(b,function(x){return(x<16?'0':'')+x.toString(16);}).join('');try{localStorage.setItem(k,v);}catch(e){}}
-fetch('/api/pxse/ngjarje',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({seanca:v,lloji:'vizite'})}).catch(function(){});}catch(e){}})();
+fetch('/api/pxse/ngjarje',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({seanca:v,lloji:'vizite',webdriver:navigator.webdriver===true})}).catch(function(){});}catch(e){}})();
 </script>
 <script>
   window.dataLayer = window.dataLayer || [];
