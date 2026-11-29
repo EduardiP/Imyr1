@@ -86,6 +86,9 @@ module.exports = function (app, pool, iAdmin) {
     const seanca = String(b.seanca || ''), lloji = String(b.lloji || ''), nga = b.nga === 'sinjale' ? 'sinjale' : 'email';
     const burimi = PXAN_BURIMET.includes(b.burimi) ? b.burimi : null;
     if (!/^[a-f0-9]{32}$/.test(seanca) || !PXAN_FAQJA.includes(lloji)) return res.status(400).json({ ok: false });
+    // Robotet (Googlebot, Bingbot, mjete SEO, shfletues automatike) nuk numerohen si vizitore
+    const ua = String(req.get('user-agent') || '');
+    if (!ua || /bot|crawl|spider|slurp|headless|lighthouse|pagespeed|preview|python|curl|wget|axios|node-fetch|go-http|java\/|phantom|puppeteer|playwright|selenium|scrapy|httpclient|facebookexternalhit|embedly|ahrefs|semrush|mj12|dotbot|petal|bytespider|gptbot|oai-searchbot|chatgpt|claude|perplexity|ccbot|amazonbot|applebot|yandex|baidu|duckduck/i.test(ua) || b.webdriver === true) return res.json({ ok: true });
     const k = seanca + '|' + lloji, n = (kufiri.get(k) || 0) + 1; kufiri.set(k, n);
     if (n > (lloji === 'klik_postim' ? 200 : 30)) return res.json({ ok: true });
     try {
