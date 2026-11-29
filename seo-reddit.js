@@ -245,8 +245,13 @@ module.exports = function (app, pool, iAdmin) {
   // Pergjigja: vetem kur e kerkon admin-i me buton.
   async function seoShkruajPergjigjen(p) {
     const x = await seoPyetAI(seoPromptPergjigja(p));
-    const t = String(x.pergjigja || '').trim().slice(0, 2000);
+    let t = String(x.pergjigja || '').trim().slice(0, 2000);
     if (!t) throw new Error('AI nuk ktheu përgjigje');
+    // Linku duhet te jete gjithmone: nese AI e harron ose e ndryshon, e vendosim vete ne fund.
+    if (!t.includes(SEO_LINKU)) {
+      t = t.replace(/https?:\/\/(www\.)?phronexusai\.com\S*/gi, '').replace(/[ \t]+$/gm, '').trim();
+      t = t + (/[.!?]$/.test(t) ? ' ' : '. ') + 'Here it is: ' + SEO_LINKU;
+    }
     await pool.query('UPDATE seo_reddit_sinjalet SET pergjigja=$2 WHERE id=$1', [p.id, t]);
     return t;
   }
