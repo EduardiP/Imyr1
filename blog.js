@@ -349,18 +349,19 @@ module.exports = function montoBlogun(app, opsione) {
   const o = opsione || {};
   if (o.publicDir) config.publicDir = o.publicDir;
   if (o.contentDir) config.contentDir = o.contentDir;
+  const koka = typeof o.koka === 'function' ? o.koka : (h => h); // GA/LinkedIn/UET + vizita, si te faqet e tjera
   cache = null;
   app.get('/blog', (req, res) => {
     const lista = publikuar();
     if (!lista.length) return res.sendFile(path.join(config.publicDir, 'blog.html'));
-    res.type('html').send(renderListe(lista));
+    res.type('html').send(koka(renderListe(lista)));
   });
-  app.get('/resources', (req, res) => { res.type('html').send(renderBurimet(publikuar())); });
+  app.get('/resources', (req, res) => { res.type('html').send(koka(renderBurimet(publikuar()))); });
   app.get('/blog/:slug', (req, res) => {
     const lista = publikuar();
     const a = lista.find(x => x.slug === req.params.slug);
     if (!a) return res.status(404).type('html').send(render404());
-    res.type('html').send(renderArtikull(a, lista));
+    res.type('html').send(koka(renderArtikull(a, lista)));
   });
 };
 module.exports.publikuar = publikuar;
