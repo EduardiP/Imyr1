@@ -1382,7 +1382,7 @@ const hU=Math.round(x.unike/mx*60), hR=Math.round(x.te_rinj/mx*60);
 return '<div title="'+x.dita+': '+x.te_rinj+' të rinj, '+x.unike+' unikë" style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:70px;">'+
 '<div style="height:'+Math.max(0,hU-hR)+'px;background:#2f81f74d;border-radius:3px 3px 0 0;"></div><div style="height:'+hR+'px;background:#2f81f7;border-radius:'+(hU>hR?'0':'3px 3px')+' 0 0;"></div><div style="height:2px;background:#2a313c;"></div></div>'; }).join('')+'</div>'+
 '<div style="display:flex;justify-content:space-between;" class="small"><span>'+(dt[0]?dt[0].dita.slice(5):'')+'</span><span>sot</span></div>';
-v.innerHTML='<div class="small" style="margin:0 0 6px;font-weight:600;">Vizitorët pa login në faqen kryesore · sot</div>'+
+v.innerHTML='<div class="small" style="margin:0 0 6px;font-weight:600;">Vizitorët pa login në faqet publike (të gjitha) · sot</div>'+
 '<div style="display:flex;gap:8px;flex-wrap:wrap;">'+
 kub(nr(sot.te_rinj),'vizitorë të rinj','Shfletues që hapin faqen për herë të parë',dje.te_rinj)+
 kub(nr(sot.unike),'vizitorë unikë','Çdo shfletues numërohet një herë në ditë, sado herë që hyn',dje.unike)+
