@@ -93,6 +93,12 @@ const GOOGLE_ADS_ID = 'AW-17976695367';
 const GOOGLE_ADS_SIGNUP = /^[A-Za-z0-9_-]{4,40}$/.test(process.env.GOOGLE_ADS_SIGNUP_LABEL || '') ? GOOGLE_ADS_ID + '/' + process.env.GOOGLE_ADS_SIGNUP_LABEL : '';
 const GOOGLE_ADS_KLIK = /^[A-Za-z0-9_-]{4,40}$/.test(process.env.GOOGLE_ADS_SIGNUP_CLICK_LABEL || '') ? GOOGLE_ADS_ID + '/' + process.env.GOOGLE_ADS_SIGNUP_CLICK_LABEL : '';
 const UET_HEAD = `<script>
+/* Vizita per dashboard-in e admin-it (cdo faqe publike; te loguarit i perjashton serveri) */
+(function(){try{var k='pxse_seanca',v='';try{v=localStorage.getItem(k)||'';}catch(e){}
+if(!/^[a-f0-9]{32}$/.test(v)){var b=new Uint8Array(16);(window.crypto||window.msCrypto).getRandomValues(b);v=Array.prototype.map.call(b,function(x){return(x<16?'0':'')+x.toString(16);}).join('');try{localStorage.setItem(k,v);}catch(e){}}
+fetch('/api/pxse/ngjarje',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({seanca:v,lloji:'vizite'})}).catch(function(){});}catch(e){}})();
+</script>
+<script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'granted' });
@@ -3868,7 +3874,7 @@ app.get('/ai-matching', (req, res) => res.sendFile(path.join(__dirname, 'public'
 app.get(['/login', '/signup'], (req, res) => res.sendFile(path.join(__dirname, 'public', 'login.html'))); // faqja e vertete e hyrjes (/signup hap regjistrimin nga ?tab=reg ose nga linku)
 // ---- BLOG (fillim) ---- artikujt jane skedare .md te dosja content/blog (shih blog.js). Pa artikuj te publikuar, /blog shfaq blog.html statik.
 try {
-  require('./blog')(app, { publicDir: path.join(__dirname, 'public'), contentDir: path.join(__dirname, 'content', 'blog') });
+  require('./blog')(app, { publicDir: path.join(__dirname, 'public'), contentDir: path.join(__dirname, 'content', 'blog'), koka: uetFut });
 } catch (e) {
   console.error('blog.js nuk u ngarkua, po perdoret blog.html statik:', e.message);
   app.get('/blog', (req, res) => res.sendFile(path.join(__dirname, 'public', 'blog.html')));
