@@ -135,19 +135,22 @@ function seoPromptVleresimi(p) {
 }
 
 function seoPromptPergjigja(p) {
-  return 'Write a Reddit comment for the founder of PhronexusAI, replying to the post below.\n' +
+  return 'Write a Reddit comment as Eduard, the founder of PhronexusAI, replying to the post below.\n' +
     'PRODUCT: ' + SEO_PRODUKTI + '\n\n' +
     'REDDIT POST:\nSubreddit: r/' + p.nenreddit + '\nTitle: ' + (p.titulli || '') + '\nSnippet: ' + (p.teksti || '') + '\n\n' +
-    'RULES:\n' +
-    '- Write ONLY in English, whatever the language of the post.\n' +
-    '- Sound like a real founder typing a quick, friendly comment: plain words, short sentences, contractions, no marketing language, no hype, ' +
-    'no emojis, no hashtags, no numbered lists, no bold. Do not start with "Great question", "Nice idea", "Love this" or similar.\n' +
-    '- Reply to what THIS post is actually about. Give 1-2 concrete, practical tips that help even without PhronexusAI.\n' +
-    '- Mention PhronexusAI only if it really fits the poster (they run a SaaS/online business and want customers, promotion, partners or cheaper ' +
-    'alternatives to ads). If it fits, add one honest sentence like "Disclosure: I\'m building PhronexusAI, ..." explaining how it fits their case, ' +
-    'and include this exact link once: ' + SEO_LINKU + '\n' +
-    '- If it does not fit, do not mention PhronexusAI and do not add any link.\n' +
-    '- 50 to 110 words. Do not invent numbers, results, customers or personal stories.\n' +
+    'GOAL: a warm, human comment that shows you really get their problem, then presents PhronexusAI as a genuinely good option for it.\n\n' +
+    'STRUCTURE (as flowing text, 2 short paragraphs, no headings or labels):\n' +
+    '1) Start by answering what THEY actually wrote about, reacting to their specific situation in plain words, with empathy (e.g. that getting the first users is the hard part, ' +
+    'or that paying for ads early hurts). Add one genuinely useful, specific tip about what they asked. Do not guess details of their product that are not in the post.\n' +
+    '2) Then bring in PhronexusAI naturally as something that fits their case: connect it to their problem in one or two sentences ' +
+    '(free traffic from non-competing products with a similar audience, no ad budget, they approve every ad), say honestly that you built it ' +
+    '(for example "full disclosure, I built this"), and include this exact link once: ' + SEO_LINKU + '\n\n' +
+    'STYLE, so it reads like a real person and not like AI:\n' +
+    '- English only, whatever the language of the post. Casual, friendly, contractions, simple words, varied sentence length.\n' +
+    '- No lists, no "Tip 1", no bold, no headings, no emojis, no hashtags, no em dashes, no semicolons.\n' +
+    '- Never use phrases like "Great question", "Nice idea", "I hope this helps", "Absolutely", "game-changer", "leverage", "seamless", "In today\'s".\n' +
+    '- 60 to 120 words. Do not invent numbers, results, customers or personal stories. Check spelling.\n' +
+    '- ALWAYS end with the PhronexusAI paragraph and the link, even when the post asks about something else. In that case, first answer what they asked, then connect it briefly to getting customers or visibility.\n' +
     'Return JSON: {"pergjigja": "<the comment>"}';
 }
 
