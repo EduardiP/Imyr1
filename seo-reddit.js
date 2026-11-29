@@ -120,7 +120,9 @@ const SEO_PRODUKTI = 'PhronexusAI (phronexusai.com) is a free cross-promotion ne
 function seoPromptVleresimi(p) {
   return 'You help the founder of PhronexusAI decide which Reddit posts are worth a reply.\n' +
     'PRODUCT: ' + SEO_PRODUKTI + '\n\n' +
-    'REDDIT POST (title and snippet from a Google Alert; the snippet can be cut or mixed with other text):\n' +
+    'REDDIT POST (title and snippet from a Google Alert). IMPORTANT: the TITLE is the real post. The snippet is often mixed with text from OTHER posts ' +
+    'shown on the same Reddit page (related posts, sidebar, comments). Judge the post by its title. Use the snippet only where it clearly continues the title; ' +
+    'ignore snippet sentences that describe a different situation or ask a different question.\n' +
     'Subreddit: r/' + p.nenreddit + '\nTitle: ' + (p.titulli || '') + '\nSnippet: ' + (p.teksti || '') + '\n\n' +
     'Answer three things:\n' +
     '1) "biznes": true ONLY if the poster runs or is building a business that sells to other businesses or sells online software/services ' +
@@ -140,6 +142,9 @@ function seoPromptPergjigja(p) {
   return 'Write a Reddit comment as Eduard, the founder of PhronexusAI, replying to the post below.\n' +
     'PRODUCT: ' + SEO_PRODUKTI + '\n\n' +
     'REDDIT POST:\nSubreddit: r/' + p.nenreddit + '\nTitle: ' + (p.titulli || '') + '\nSnippet: ' + (p.teksti || '') + '\n\n' +
+    'IMPORTANT: the TITLE is the real post. The snippet often contains text from OTHER posts on the same Reddit page. Reply to what the title says. ' +
+    'Use the snippet only where it clearly continues the title. If the post shares news or a win (for example "I got my first customer"), ' +
+    'react to that (congratulate, ask or add something useful), do not answer a question they did not ask.\n\n' +
     'GOAL: first really answer their question, like a helpful founder would. Then recommend PhronexusAI as a logical next step that follows from THAT answer, not as an ad.\n\n' +
     'STRUCTURE (as flowing text, 2 short paragraphs, no headings or labels):\n' +
     '1) Answer the exact question they asked. Take a clear position and give the reason, plus one concrete, practical step. ' +
@@ -192,7 +197,7 @@ module.exports = function (app, pool, iAdmin) {
     await pool.query('CREATE INDEX IF NOT EXISTS seo_reddit_sinjalet_pike ON seo_reddit_sinjalet (pike DESC, marre_at DESC)');
     await pool.query('ALTER TABLE seo_reddit_sinjalet ADD COLUMN IF NOT EXISTS versioni INT, ADD COLUMN IF NOT EXISTS pike_autori INT, ADD COLUMN IF NOT EXISTS pike_kerkimi INT, ADD COLUMN IF NOT EXISTS biznes BOOLEAN');
     // Rreshtat e vleresuar me menyren e vjeter (para versionit 2) rivleresohen nje here; pergjigjet e vjetra fshihen (disa dolen ne shqip).
-    await pool.query(`UPDATE seo_reddit_sinjalet SET pike=NULL, arsyeja=NULL, pergjigja=NULL, gabimi_ai=NULL WHERE (versioni IS NULL OR versioni < 3) AND statusi='i ri'`);
+    await pool.query(`UPDATE seo_reddit_sinjalet SET pike=NULL, arsyeja=NULL, pergjigja=NULL, gabimi_ai=NULL WHERE (versioni IS NULL OR versioni < 4) AND statusi='i ri'`);
     // Feed-et nga variablat: te rinjte shtohen, ata qe s'jane me ne variabla caktivizohen (rreshtat e tyre mbeten)
     const { feedet, gabime } = seoFeedetNgaVariablat();
     if (gabime.length) console.error('seo-reddit: adresa te pavlefshme te SEO_ALERTET_FEEDS: ' + gabime.join(' , '));
@@ -233,7 +238,7 @@ module.exports = function (app, pool, iAdmin) {
       let pike = Math.round(0.65 * autori + 0.35 * kerkimi);
       pike = Math.min(pike, autori + 10); // nje teme shume e kerkuar nuk e ngre lart nje postim qe s'kerkon ate qe ofrojme
       if (!biznes) pike = Math.min(pike, 15);
-      await pool.query(`UPDATE seo_reddit_sinjalet SET pike=$2, pike_autori=$3, pike_kerkimi=$4, biznes=$5, arsyeja=$6, vleresuar_at=now(), gabimi_ai=NULL, versioni=3 WHERE id=$1`,
+      await pool.query(`UPDATE seo_reddit_sinjalet SET pike=$2, pike_autori=$3, pike_kerkimi=$4, biznes=$5, arsyeja=$6, vleresuar_at=now(), gabimi_ai=NULL, versioni=4 WHERE id=$1`,
         [p.id, pike, autori, kerkimi, biznes, String(x.arsyeja || '').slice(0, 400)]);
       return true;
     } catch (e) {
