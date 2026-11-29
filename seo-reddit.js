@@ -126,9 +126,11 @@ function seoPromptVleresimi(p) {
     '1) "biznes": true ONLY if the poster runs or is building a business that sells to other businesses or sells online software/services ' +
     '(SaaS, startup, app, B2B service, agency, online business looking for customers). false for musicians, video/content creators promoting personal content, ' +
     'consumers, students, job seekers, people asking about a physical shop, or posts where the poster\'s business is unclear.\n' +
-    '2) "autori" 0-100: how much THIS poster needs what PhronexusAI offers. Guide: 85-100 explicitly looks for cross-promotion, partners, co-marketing or ' +
-    'free alternatives to paid ads for a SaaS/B2B; 65-84 asks how to get customers/users or promote their SaaS/startup with little budget; ' +
-    '40-64 has a SaaS/startup and a distribution problem but asks about something else (landing page, pricing, feedback); 15-39 loosely related; 0-14 unrelated.\n' +
+    '2) "autori" 0-100: how closely WHAT THE POSTER ASKS matches what PhronexusAI offers. Score the question they actually ask, not problems they might have later. ' +
+    'Guide: 85-100 explicitly asks for cross-promotion, partners, co-marketing or free alternatives to paid ads; ' +
+    '65-84 explicitly asks how to get customers/users/traffic or promote their SaaS/startup, especially with little budget; ' +
+    '35-55 runs a SaaS/startup but asks about something else (idea validation, build vs validate, MVP, pricing, landing page, tech stack, security, hiring, feedback); ' +
+    '15-34 loosely related; 0-14 unrelated. Be strict: a question about validating an idea or building an MVP is NOT a question about getting customers, so it stays at 55 or below.\n' +
     '3) "kerkimi" 0-100: how likely many other founders will find this thread later on Google or in AI answers when searching the same problem ' +
     '(a general, lasting question with a clear title = high; very personal, one-off, news, or unclear title = low).\n' +
     'Return JSON: {"biznes": true|false, "autori": <int>, "kerkimi": <int>, "arsyeja": "<one short, concrete sentence IN ALBANIAN: who the poster is and what they ask, e.g. \\"Themelues SaaS që kërkon klientët e parë pa buxhet.\\">"}';
@@ -138,19 +140,23 @@ function seoPromptPergjigja(p) {
   return 'Write a Reddit comment as Eduard, the founder of PhronexusAI, replying to the post below.\n' +
     'PRODUCT: ' + SEO_PRODUKTI + '\n\n' +
     'REDDIT POST:\nSubreddit: r/' + p.nenreddit + '\nTitle: ' + (p.titulli || '') + '\nSnippet: ' + (p.teksti || '') + '\n\n' +
-    'GOAL: a warm, human comment that shows you really get their problem, then presents PhronexusAI as a genuinely good option for it.\n\n' +
+    'GOAL: first really answer their question, like a helpful founder would. Then recommend PhronexusAI as a logical next step that follows from THAT answer, not as an ad.\n\n' +
     'STRUCTURE (as flowing text, 2 short paragraphs, no headings or labels):\n' +
-    '1) Start by answering what THEY actually wrote about, reacting to their specific situation in plain words, with empathy (e.g. that getting the first users is the hard part, ' +
-    'or that paying for ads early hurts). Add one genuinely useful, specific tip about what they asked. Do not guess details of their product that are not in the post.\n' +
-    '2) Then bring in PhronexusAI naturally as something that fits their case: connect it to their problem in one or two sentences ' +
-    '(free traffic from non-competing products with a similar audience, no ad budget, they approve every ad), say honestly that you built it ' +
-    '(for example "full disclosure, I built this"), and include this exact link once: ' + SEO_LINKU + '\n\n' +
+    '1) Answer the exact question they asked. Take a clear position and give the reason, plus one concrete, practical step. ' +
+    'Do not talk about problems they did not mention (for example, do not talk about getting first users if they asked about validating an idea). ' +
+    'Do not guess details of their product that are not in the post.\n' +
+    '2) Build a logical bridge from your answer to PhronexusAI. Explain in one or two sentences how it helps with the specific thing you just recommended. ' +
+    'Examples of bridges: validating an idea -> you can show a simple ad for the idea on sites of complementary products for free and see if strangers click or sign up before you build more; ' +
+    'getting first customers -> reach the existing visitors of non-competing products with the same audience; ' +
+    'ads too expensive -> swap ad space instead of paying; earning trust -> being shown on a product customers already use. ' +
+    'Mention only the one or two features that fit the bridge. Do not paste a general description of PhronexusAI. ' +
+    'Say honestly that you built it (for example "full disclosure, I built this"), and include this exact link once: ' + SEO_LINKU + '\n\n' +
     'STYLE, so it reads like a real person and not like AI:\n' +
     '- English only, whatever the language of the post. Casual, friendly, contractions, simple words, varied sentence length.\n' +
     '- No lists, no "Tip 1", no bold, no headings, no emojis, no hashtags, no em dashes, no semicolons.\n' +
-    '- Never use phrases like "Great question", "Nice idea", "I hope this helps", "Absolutely", "game-changer", "leverage", "seamless", "In today\'s".\n' +
+    '- Never use phrases like "Great question", "Nice idea", "Totally hear you", "I hear you", "I hope this helps", "Absolutely", "game-changer", "leverage", "seamless", "In today\'s".\n' +
     '- 60 to 120 words. Do not invent numbers, results, customers or personal stories. Check spelling.\n' +
-    '- ALWAYS end with the PhronexusAI paragraph and the link, even when the post asks about something else. In that case, first answer what they asked, then connect it briefly to getting customers or visibility.\n' +
+    '- ALWAYS end with the PhronexusAI paragraph and the link, built as a logical bridge from your answer as described above.\n' +
     'Return JSON: {"pergjigja": "<the comment>"}';
 }
 
@@ -186,7 +192,7 @@ module.exports = function (app, pool, iAdmin) {
     await pool.query('CREATE INDEX IF NOT EXISTS seo_reddit_sinjalet_pike ON seo_reddit_sinjalet (pike DESC, marre_at DESC)');
     await pool.query('ALTER TABLE seo_reddit_sinjalet ADD COLUMN IF NOT EXISTS versioni INT, ADD COLUMN IF NOT EXISTS pike_autori INT, ADD COLUMN IF NOT EXISTS pike_kerkimi INT, ADD COLUMN IF NOT EXISTS biznes BOOLEAN');
     // Rreshtat e vleresuar me menyren e vjeter (para versionit 2) rivleresohen nje here; pergjigjet e vjetra fshihen (disa dolen ne shqip).
-    await pool.query(`UPDATE seo_reddit_sinjalet SET pike=NULL, arsyeja=NULL, pergjigja=NULL, gabimi_ai=NULL WHERE versioni IS NULL AND statusi='i ri'`);
+    await pool.query(`UPDATE seo_reddit_sinjalet SET pike=NULL, arsyeja=NULL, pergjigja=NULL, gabimi_ai=NULL WHERE (versioni IS NULL OR versioni < 3) AND statusi='i ri'`);
     // Feed-et nga variablat: te rinjte shtohen, ata qe s'jane me ne variabla caktivizohen (rreshtat e tyre mbeten)
     const { feedet, gabime } = seoFeedetNgaVariablat();
     if (gabime.length) console.error('seo-reddit: adresa te pavlefshme te SEO_ALERTET_FEEDS: ' + gabime.join(' , '));
@@ -225,8 +231,9 @@ module.exports = function (app, pool, iAdmin) {
       const nr = v => { const n = parseInt(v, 10); return Number.isFinite(n) ? Math.max(0, Math.min(100, n)) : 0; };
       const autori = nr(x.autori), kerkimi = nr(x.kerkimi), biznes = x.biznes === true || x.biznes === 'true';
       let pike = Math.round(0.65 * autori + 0.35 * kerkimi);
+      pike = Math.min(pike, autori + 10); // nje teme shume e kerkuar nuk e ngre lart nje postim qe s'kerkon ate qe ofrojme
       if (!biznes) pike = Math.min(pike, 15);
-      await pool.query(`UPDATE seo_reddit_sinjalet SET pike=$2, pike_autori=$3, pike_kerkimi=$4, biznes=$5, arsyeja=$6, vleresuar_at=now(), gabimi_ai=NULL, versioni=2 WHERE id=$1`,
+      await pool.query(`UPDATE seo_reddit_sinjalet SET pike=$2, pike_autori=$3, pike_kerkimi=$4, biznes=$5, arsyeja=$6, vleresuar_at=now(), gabimi_ai=NULL, versioni=3 WHERE id=$1`,
         [p.id, pike, autori, kerkimi, biznes, String(x.arsyeja || '').slice(0, 400)]);
       return true;
     } catch (e) {
