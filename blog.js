@@ -307,6 +307,7 @@ function render404() {
 const BURIMET = [
   ['Guides', [
     ['/free-advertising-for-saas', 'How SaaS and online businesses can advertise for free', 'Practical ways to get new customers without paying for ads.'],
+    ['/facebook-ads-alternative', 'Facebook Ads alternative', 'Get customers without Meta\'s rising costs and learning phase.'],
     ['/b2b-cross-promotion', 'B2B cross-promotion for websites and SaaS', 'How businesses that share an audience promote each other.'],
     ['/co-marketing-network', 'Co-marketing network', 'Partner with complementary businesses, never with competitors.'],
     ['/email-outreach', 'Free B2B email outreach to new businesses', 'Reach newly launched businesses that match your audience.']
