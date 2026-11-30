@@ -155,13 +155,14 @@ function seoPromptPergjigja(p) {
     'getting first customers -> reach the existing visitors of non-competing products with the same audience; ' +
     'ads too expensive -> swap ad space instead of paying; earning trust -> being shown on a product customers already use. ' +
     'Mention only the one or two features that fit the bridge. Do not paste a general description of PhronexusAI. ' +
-    'Say honestly that you built it (for example "full disclosure, I built this"), and include this exact link once: ' + SEO_LINKU + '\n\n' +
+    'Say honestly that you built it and name it as "PhronexusAI" (for example "full disclosure, I built PhronexusAI"). ' +
+    'Do NOT include any link or URL anywhere in the reply (Reddit hides comments with self-promotional links). Mention only the name PhronexusAI.\n\n' +
     'STYLE, so it reads like a real person and not like AI:\n' +
     '- English only, whatever the language of the post. Casual, friendly, contractions, simple words, varied sentence length.\n' +
     '- No lists, no "Tip 1", no bold, no headings, no emojis, no hashtags, no em dashes, no semicolons.\n' +
     '- Never use phrases like "Great question", "Nice idea", "Totally hear you", "I hear you", "I hope this helps", "Absolutely", "game-changer", "leverage", "seamless", "In today\'s".\n' +
     '- 60 to 120 words. Do not invent numbers, results, customers or personal stories. Check spelling.\n' +
-    '- ALWAYS end with the PhronexusAI paragraph and the link, built as a logical bridge from your answer as described above.\n' +
+    '- ALWAYS end with the PhronexusAI paragraph (name only, no link), built as a logical bridge from your answer as described above.\n' +
     'Return JSON: {"pergjigja": "<the comment>"}';
 }
 
@@ -252,11 +253,12 @@ module.exports = function (app, pool, iAdmin) {
     const x = await seoPyetAI(seoPromptPergjigja(p));
     let t = String(x.pergjigja || '').trim().slice(0, 2000);
     if (!t) throw new Error('AI nuk ktheu përgjigje');
-    // Linku duhet te jete gjithmone: nese AI e harron ose e ndryshon, e vendosim vete ne fund.
-    if (!t.includes(SEO_LINKU)) {
-      t = t.replace(/https?:\/\/(www\.)?phronexusai\.com\S*/gi, '').replace(/[ \t]+$/gm, '').trim();
-      t = t + (/[.!?]$/.test(t) ? ' ' : '. ') + 'Here it is: ' + SEO_LINKU;
-    }
+    // Pa link (Reddit i fsheh komentet me linqe promovuese): hiq cdo URL; emri PhronexusAI duhet te jete patjeter.
+    t = t.replace(/\(?\s*https?:\/\/\S+\s*\)?/gi, '').replace(/\b(www\.)?phronexusai\.com\S*/gi, 'PhronexusAI')
+      .replace(/[ \t]{2,}/g, ' ').replace(/ +([.,!?])/g, '$1').replace(/[ \t]+$/gm, '').trim();
+    t = t.replace(/(Here it is|Check it out|Link)\s*:\s*$/i, '').trim();
+    if (!/phronexus\s*ai/i.test(t)) t = t.replace(/\bI built (this|it)\b/i, 'I built PhronexusAI');
+    if (!/phronexus\s*ai/i.test(t)) t = t + (/[.!?]$/.test(t) ? ' ' : '. ') + 'Full disclosure, I built PhronexusAI, a free cross-promotion network for SaaS and online businesses.';
     await pool.query('UPDATE seo_reddit_sinjalet SET pergjigja=$2 WHERE id=$1', [p.id, t]);
     return t;
   }
