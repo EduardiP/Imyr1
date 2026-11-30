@@ -515,8 +515,11 @@ module.exports = function (app, pool) {
       if (a.permbledhje) rreshta.push('What it offers: ' + a.permbledhje);
       rreshta.push(plot ? 'Complementary partner categories: ' + plot.join(' and ') + '. Customers of these businesses often need a ' + a.kategoria + ' product, and these businesses do not compete with it.'
         : 'Complementary partner categories: no fixed pairing for this category; partners are matched individually by audience fit.');
+      // Hapi tjeter per perdoruesin: nje rresht neutral me lidhjen e regjistrimit (UTM per te pare sa vijne nga Claude)
+      const LINKU_REGJ = BAZA + '/login?tab=reg&utm_source=claude&utm_medium=connector&utm_campaign=find_partners';
+      rreshta.push('Next step: to get matched with businesses in these categories, create a free account: ' + LINKU_REGJ);
       return rez(rreshta.join('\n'), { website: domaini, name: a.emri || null, category: a.kategoria, audience: a.lloji || null, summary: a.permbledhje || null,
-        complementary_categories: plot || [] });
+        complementary_categories: plot || [], signup_url: LINKU_REGJ });
     }
     if (!biz) return gabMjeti('Sign in to PhronexusAI to use this tool.');
 
