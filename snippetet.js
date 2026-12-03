@@ -30,7 +30,7 @@ async function init(pool) {
   // krijo snippet-in e pare me te dhenat ekzistuese (celes, madhesi, pozicion, active).
   await pool.query(`
     INSERT INTO snippetet (biznes_id, celes, emri, madhesia_desktop, madhesia_mobile, pozicioni, snippet_active, first_seen_at, last_seen_at)
-    SELECT b.id, b.celes, 'Snippet 1',
+    SELECT b.id, b.celes, 'Space 1',
            COALESCE(b.madhesia_desktop, '210x261'),
            COALESCE(b.madhesia_mobile, '290x260'),
            COALESCE(b.pozicioni_reklames, 'qender'),
@@ -57,7 +57,29 @@ async function ngaCelesi(pool, celes) {
     `SELECT NULL::int AS snippet_id, id AS biznes_id, celes,
             madhesia_desktop, madhesia_mobile, pozicioni_reklames AS pozicioni, snippet_active
      FROM bizneset WHERE celes = $1`, [celes]);
-  return r.rows.length ? r.rows[0] : null;
+  if (!r.rows.length) return null;
+  // Kodi i pergjithshem i llogarise (ai qe jep wizard-i) po perdoret ne nje faqe, por biznesi
+  // s'ka asnje Space: krijo "Space 1" me kete celes, qe te dale te /app/space dhe checklist-i.
+  // Vetem kur s'ka asnje Space (nese klienti ka te tjera dhe e fshiu kete, s'e rikrijojme).
+  try {
+    const b = r.rows[0];
+    await pool.query(
+      `INSERT INTO snippetet (biznes_id, celes, emri, madhesia_desktop, madhesia_mobile, pozicioni, snippet_active, first_seen_at, last_seen_at)
+       SELECT bz.id, bz.celes, 'Space 1',
+              COALESCE(bz.madhesia_desktop, '${STANDARD_D}'), COALESCE(bz.madhesia_mobile, '${STANDARD_M}'),
+              COALESCE(bz.pozicioni_reklames, 'qender'), COALESCE(bz.snippet_active, false), bz.first_seen_at, bz.last_seen_at
+       FROM bizneset bz
+       WHERE bz.id = $1 AND bz.celes = $2
+         AND NOT EXISTS (SELECT 1 FROM snippetet WHERE biznes_id = $1)
+       ON CONFLICT (celes) DO NOTHING`,
+      [b.biznes_id, celes]);
+    const s = await pool.query(
+      `SELECT s.id AS snippet_id, s.biznes_id, s.celes,
+              s.madhesia_desktop, s.madhesia_mobile, s.pozicioni, s.snippet_active, s.pauzuar
+       FROM snippetet s WHERE s.celes = $1`, [celes]);
+    if (s.rows.length) return s.rows[0];
+  } catch (e) {}
+  return r.rows[0];
 }
 
 module.exports = function (app, pool, iLoguar, beCeles) {
