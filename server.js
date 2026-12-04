@@ -96,7 +96,10 @@ const UET_HEAD = `<script>
 /* Vizita per dashboard-in e admin-it (cdo faqe publike; te loguarit i perjashton serveri) */
 (function(){try{var k='pxse_seanca',v='';try{v=localStorage.getItem(k)||'';}catch(e){}
 if(!/^[a-f0-9]{32}$/.test(v)){var b=new Uint8Array(16);(window.crypto||window.msCrypto).getRandomValues(b);v=Array.prototype.map.call(b,function(x){return(x<16?'0':'')+x.toString(16);}).join('');try{localStorage.setItem(k,v);}catch(e){}}
-fetch('/api/pxse/ngjarje',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({seanca:v,lloji:'vizite',webdriver:navigator.webdriver===true})}).catch(function(){});}catch(e){}})();
+var q={};try{var u=new URLSearchParams(location.search);['utm_source','utm_medium','utm_campaign','ref','via'].forEach(function(x){var y=u.get(x);if(y)q[x]=y.slice(0,100);});}catch(e){}
+fetch('/api/pxse/ngjarje',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({seanca:v,lloji:'vizite',webdriver:navigator.webdriver===true,ref:String(document.referrer||'').slice(0,500),faqja:location.pathname.slice(0,200),q:q,gjuha:String(navigator.language||'').slice(0,20),ekrani:(screen&&screen.width?screen.width+'x'+screen.height:'')})}).catch(function(){});
+var nd=false,fn=function(){if(nd)return;nd=true;['scroll','pointerdown','keydown','touchstart'].forEach(function(t){removeEventListener(t,fn,true);});fetch('/api/pxse/ngjarje',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({seanca:v,lloji:'nderveprim'})}).catch(function(){});};
+['scroll','pointerdown','keydown','touchstart'].forEach(function(t){addEventListener(t,fn,{capture:true,passive:true});});}catch(e){}})();
 </script>
 <script>
   window.dataLayer = window.dataLayer || [];
