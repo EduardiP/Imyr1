@@ -14,7 +14,7 @@
 // Rruget e admin-it: GET /api/admin/pxse/analitika/email?nga&deri      GET /api/admin/pxse/analitika/sinjale?nga&deri&tipi=b2b|b2c|
 //                    GET /api/admin/pxse/analitika/bizneset?nga=email|sinjale   GET /api/admin/pxse/analitika/biznes/:id
 const PXAN_ZONA = 'Europe/Berlin';
-const PXAN_FAQJA = ['vizite', 'klik_x', 'klik_hyr', 'klik_studio', 'klik_sinjale', 'klik_postim'];
+const PXAN_FAQJA = ['vizite', 'nderveprim', 'klik_x', 'klik_hyr', 'klik_studio', 'klik_sinjale', 'klik_postim'];
 const PXAN_BURIMET = ['reddit', 'ih', 'hn', 'se', 'alerts'];
 
 const pxanData = s => /^\d{4}-\d{2}-\d{2}$/.test(String(s || '')) ? String(s) : null;
@@ -70,13 +70,58 @@ module.exports = function (app, pool, iAdmin) {
     await pool.query(`CREATE TABLE IF NOT EXISTS pxse_vizitat_ditore (
       dita DATE NOT NULL, seanca TEXT NOT NULL, i_ri BOOLEAN NOT NULL DEFAULT false, loguar BOOLEAN NOT NULL DEFAULT false,
       hapje INT NOT NULL DEFAULT 1, PRIMARY KEY (dita, seanca))`);
+    // Nga erdhi cdo vizitor i ri (vetem hera e pare e shfletuesit). Pa IP dhe pa te dhena personale:
+    // vetem domain-i/faqja nga erdhi (pa parametra), parametrat utm/ref, faqja e pare, pajisja, shfletuesi, gjuha, ekrani,
+    // dhe nese beri ndonje veprim njerezor (scroll, klik, prekje, tast) — robotet zakonisht s'bejne asnje.
+    await pool.query(`CREATE TABLE IF NOT EXISTS pxse_hyrjet_burimi (
+      seanca TEXT PRIMARY KEY, koha TIMESTAMPTZ DEFAULT now(),
+      ref_domain TEXT, ref_faqja TEXT, utm_source TEXT, utm_medium TEXT, utm_campaign TEXT,
+      faqja TEXT, pajisja TEXT, shfletuesi TEXT, gjuha TEXT, ekrani TEXT,
+      nderveproi BOOLEAN NOT NULL DEFAULT false)`);
+    await pool.query('CREATE INDEX IF NOT EXISTS idx_pxse_hyrjet_koha ON pxse_hyrjet_burimi (koha)');
   })().catch(e => console.error('pxse-admin-analitika migrim:', e.message));
   setInterval(() => {
     pool.query("DELETE FROM pxse_ngjarjet WHERE koha < now() - interval '13 months'").catch(() => {});
     pool.query("DELETE FROM pxse_vizitoret WHERE fundit_at < now() - interval '13 months'").catch(() => {});
     pool.query("DELETE FROM pxse_burimet_ditore WHERE dita < (now() - interval '13 months')::date").catch(() => {});
     pool.query("DELETE FROM pxse_vizitat_ditore WHERE dita < (now() - interval '13 months')::date").catch(() => {});
+    pool.query("DELETE FROM pxse_hyrjet_burimi WHERE koha < now() - interval '13 months'").catch(() => {});
   }, 24 * 3600 * 1000).unref();
+
+  // ---------- Burimi i vizitoreve te rinj ----------
+  const pxanTx = (x, n) => { const t = String(x == null ? '' : x).trim(); return t ? t.slice(0, n) : null; };
+  function pxanPajisja(ua) { return /ipad|tablet/i.test(ua) ? 'tablet' : /mobi|iphone|android/i.test(ua) ? 'celular' : 'desktop'; }
+  function pxanShfletuesi(ua) {
+    if (/edg\//i.test(ua)) return 'Edge'; if (/opr\/|opera/i.test(ua)) return 'Opera'; if (/samsungbrowser/i.test(ua)) return 'Samsung';
+    if (/firefox|fxios/i.test(ua)) return 'Firefox'; if (/chrome|crios/i.test(ua)) return 'Chrome'; if (/safari/i.test(ua)) return 'Safari'; return 'Tjeter';
+  }
+  async function pxanRuajBurimin(seanca, b, ua, host) {
+    let refDomain = null, refFaqja = null;
+    try {
+      const u = new URL(String(b.ref || ''));
+      const d = u.hostname.replace(/^www\./, '').toLowerCase();
+      const ime = host.replace(/:\d+$/, '').replace(/^www\./, '').toLowerCase();
+      if (/^https?:$/.test(u.protocol) && d && d !== ime) { refDomain = d.slice(0, 120); refFaqja = (u.pathname || '/').slice(0, 200); }
+    } catch (e) {}
+    const q = (b.q && typeof b.q === 'object') ? b.q : {};
+    await pool.query(`INSERT INTO pxse_hyrjet_burimi (seanca, ref_domain, ref_faqja, utm_source, utm_medium, utm_campaign, faqja, pajisja, shfletuesi, gjuha, ekrani)
+      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) ON CONFLICT (seanca) DO NOTHING`,
+      [seanca, refDomain, refFaqja, pxanTx(q.utm_source || q.ref || q.via, 100), pxanTx(q.utm_medium, 100), pxanTx(q.utm_campaign, 100),
+       pxanTx(b.faqja, 200) || '/', pxanPajisja(ua), pxanShfletuesi(ua), pxanTx(b.gjuha, 20), pxanTx(/^\d{2,5}x\d{2,5}$/.test(String(b.ekrani || '')) ? b.ekrani : '', 20)]);
+  }
+  app.get('/api/admin/pxse/hyrjet', iAdmin, async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    try {
+      const dite = Math.min(90, Math.max(1, parseInt(req.query.dite, 10) || 7));
+      const burimi = `COALESCE(utm_source, ref_domain, 'direct')`;
+      const permb = (await pool.query(`SELECT ${burimi} burimi, COUNT(*)::int vizitore, COUNT(*) FILTER (WHERE nderveproi)::int njerez
+        FROM pxse_hyrjet_burimi WHERE koha > now() - ($1 || ' days')::interval GROUP BY 1 ORDER BY 2 DESC LIMIT 30`, [String(dite)])).rows;
+      const lista = (await pool.query(`SELECT koha, ${burimi} burimi, ref_faqja, utm_medium, utm_campaign, faqja, pajisja, shfletuesi, gjuha, ekrani, nderveproi
+        FROM pxse_hyrjet_burimi ORDER BY koha DESC LIMIT 60`)).rows;
+      const fillimi = (await pool.query("SELECT to_char(MIN(koha) AT TIME ZONE 'Europe/Berlin', 'YYYY-MM-DD') d FROM pxse_hyrjet_burimi")).rows[0].d;
+      res.json({ ok: true, dite, permb, lista, fillimi });
+    } catch (e) { res.status(500).json({ error: e.message }); }
+  });
 
   // ---------- Ngjarjet nga faqja publike ----------
   const kufiri = new Map(); // seanca|lloji -> numri sot (mbrojtje nga klikime pa fund)
@@ -92,7 +137,9 @@ module.exports = function (app, pool, iAdmin) {
     const k = seanca + '|' + lloji, n = (kufiri.get(k) || 0) + 1; kufiri.set(k, n);
     if (n > (lloji === 'klik_postim' ? 200 : 30)) return res.json({ ok: true });
     try {
-      if (lloji === 'vizite') {
+      if (lloji === 'nderveprim') {
+        await pool.query('UPDATE pxse_hyrjet_burimi SET nderveproi = true WHERE seanca = $1 AND NOT nderveproi', [seanca]);
+      } else if (lloji === 'vizite') {
         const r = await pool.query(`INSERT INTO pxse_vizitoret (seanca) VALUES ($1)
           ON CONFLICT (seanca) DO UPDATE SET fundit_at = now(), hyrje = pxse_vizitoret.hyrje + CASE WHEN pxse_vizitoret.fundit_at < now() - interval '30 minutes' THEN 1 ELSE 0 END
           RETURNING (xmax = 0) AS iri`, [seanca]);
@@ -103,7 +150,10 @@ module.exports = function (app, pool, iAdmin) {
         await pool.query(`INSERT INTO pxse_vizitat_ditore (dita, seanca, i_ri, loguar) VALUES ($1::date, $2, $3, $4)
           ON CONFLICT (dita, seanca) DO UPDATE SET i_ri = pxse_vizitat_ditore.i_ri OR $3, loguar = pxse_vizitat_ditore.loguar OR $4,
             hapje = pxse_vizitat_ditore.hapje + 1`, [pxanSot(), seanca, !!r.rows[0].iri, loguar]).catch(() => {});
-        if (r.rows[0].iri) await pool.query("INSERT INTO pxse_ngjarjet (lloji, seanca) VALUES ('hyrje_e_re', $1)", [seanca]);
+        if (r.rows[0].iri) {
+          await pool.query("INSERT INTO pxse_ngjarjet (lloji, seanca) VALUES ('hyrje_e_re', $1)", [seanca]);
+          if (!loguar) await pxanRuajBurimin(seanca, b, ua, String(req.get('host') || '')).catch(() => {});
+        }
         else {
           const prev = await pool.query("SELECT 1 FROM pxse_ngjarjet WHERE seanca=$1 AND lloji IN ('hyrje_e_re','rikthim','vizite_perseri') AND koha > now() - interval '30 minutes' LIMIT 1", [seanca]);
           if (!prev.rows.length) await pool.query("INSERT INTO pxse_ngjarjet (lloji, seanca) VALUES ('vizite_perseri', $1)", [seanca]);
