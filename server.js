@@ -3296,6 +3296,7 @@ require('./pxse-reddit-ditore')(app, pool, iAdmin);
 require('./pxse-vektoret')(app, pool, iAdmin); 
 require('./pxse-burimet-reja')(app, pool, iAdmin);
 require('./pxse-importi')(app, pool, iAdmin);
+require('./pxse-formularet')(app, pool, iAdmin); // Marketingu → Formularët e kontaktit
 require('./pxse-te-rejat')(app, pool, iAdmin);
 require('./pxse-whoisds')(app, pool, iAdmin);
 require('./pxse-backlinket')(app, pool, iAdmin); // eksperiment: platforma per backlinke (Marketingu → Backlinke)
