@@ -2061,15 +2061,17 @@ function lpShkarko(vetemFiltruar){
 }
 
 // ═══ Formularët e kontaktit (pxse-formularet.js): cilat domaine kanë mundësi dërgimi mesazhi nga faqja ═══
-let _foTimer=null, _foStatusi='', _foFaqja=0, _foB2b=false;
+let _foTimer=null, _foStatusi='', _foFaqja=0, _foB2b=false, _foDergimi='';
+const FO_DERGIMI={derguar:'📨 U dërgua',pasigurt:'❔ Dërguar, pa konfirmim',captcha:'⚠️ CAPTCHA (manual)',login:'🔒 Login',gabim:'❗ Gabim plotësimi',pa_forme:'❌ S’u gjet formulari',s_hapet:'⛔ S’u hap',refuzuar:'🚫 Mos kontakto',ne_proces:'⏳ Në proces'};
 const FO_EMRAT={forme:'✅ Formular',forme_jashtme:'✅ Formular i jashtëm',captcha:'⚠️ CAPTCHA',login:'🔒 Pas login-it',i_paqarte:'❓ I paqartë',vetem_email:'✉️ Vetëm email',chat:'💬 Vetëm chat',pa_forme:'❌ Pa formular',robots:'🚫 robots.txt',jo_aktive:'⛔ Faqja s’hapet',gabim:'Gabim'};
 function renderMktFormularet(m){
 if(_foTimer){ clearInterval(_foTimer); _foTimer=null; }
 m.innerHTML='<h2 class="h">Formularët e kontaktit</h2>'+
 '<p class="small" style="margin:2px 0 14px;">Ngarko CSV-në me domainet (kolona <b>domaini</b>; opsionale <b>url, warc_filename, warc_record_offset, warc_record_length, b2b</b>, si te biznese.csv). Për çdo domain kontrollohet nëse faqja ka <b>formular për dërgim mesazhi</b>: kur faqja e kontaktit është në arkivin e Common Crawl lexohet që andej, përndryshe hapet faqja e gjallë (robots.txt respektohet). Kodi vendos statusin, AI pyetet vetëm për formularët e paqartë. Asgjë nuk dërgohet këtu. Domainet që janë ngarkuar më parë nuk shtohen dy herë.</p>'+
 '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px;"><input type="file" id="foSkedari" accept=".csv,text/csv"><button class="btn" style="width:auto;padding:6px 16px;" onclick="foNgarko(this)">Ngarko dhe nis studimin</button></div>'+
+'<div id="foDergimi" style="border:1px solid #2a313c;border-radius:10px;padding:12px;margin-bottom:16px;"><p class="small">Duke ngarkuar cilësimet e dërgimit…</p></div>'+
 '<div id="foTrupi"><p class="small">Duke ngarkuar…</p></div>';
-foNgarkoListen();
+foNgarkoListen(); foCilesimetNgarko();
 _foTimer=setInterval(()=>{ if(curMktSub!=='formularet'||!$('foTrupi')){ clearInterval(_foTimer); _foTimer=null; return; } if(window._foDuke) foNgarkoListen(); },6000);
 }
 async function foNgarko(el){
@@ -2080,7 +2082,7 @@ el.disabled=false; window._foDuke=true; foNgarkoListen();
 }
 async function foNgarkoListen(){
 const t=$('foTrupi'); if(!t) return;
-let d; try{ const q='?_='+Date.now()+(_foStatusi?'&statusi='+_foStatusi:'')+(_foB2b?'&b2b=1':'')+'&faqja='+_foFaqja; const r=await fetch('/api/admin/pxse/formularet'+q,{cache:'no-store'}); d=await r.json(); if(!r.ok||!d||d.error) throw new Error((d&&d.error)||('HTTP '+r.status)); }
+let d; try{ const q='?_='+Date.now()+(_foStatusi?'&statusi='+_foStatusi:'')+(_foB2b?'&b2b=1':'')+(_foDergimi?'&dergimi='+_foDergimi:'')+'&faqja='+_foFaqja; const r=await fetch('/api/admin/pxse/formularet'+q,{cache:'no-store'}); d=await r.json(); if(!r.ok||!d||d.error) throw new Error((d&&d.error)||('HTTP '+r.status)); }
 catch(e){ t.innerHTML='<p class="small" style="color:#e5484d;">'+(/404/.test(e.message)?'Serveri s’e njeh këtë faqe (404): shto pxse-formularet.js në rrënjë dhe rreshtin te server.js, pastaj prit deploy-in.':'Gabim: '+trEsc(e.message))+'</p>'; return; }
 window._foDuke=(d.ngarkimet||[]).some(n=>n.gjendja==='duke');
 let h='';
@@ -2092,17 +2094,46 @@ h+='<div style="border:1px solid #2a313c;border-radius:10px;padding:10px 12px;ma
 const st={}; (d.statuset||[]).forEach(x=>{ st[x.s||'gabim']=x.n; });
 h+='<div style="display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 8px;"><button class="subnav'+(!_foStatusi?' active':'')+'" style="display:inline-block;width:auto;border:1px solid #2a313c;" onclick="_foStatusi=\'\';_foFaqja=0;foNgarkoListen()">Të gjitha</button>'+
 Object.keys(FO_EMRAT).filter(k=>st[k]).map(k=>'<button class="subnav'+(_foStatusi===k?' active':'')+'" style="display:inline-block;width:auto;border:1px solid #2a313c;" onclick="_foStatusi=\''+k+'\';_foFaqja=0;foNgarkoListen()">'+FO_EMRAT[k]+' · '+trNr(st[k])+'</button>').join('')+'</div>';
-h+='<div class="small" style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:8px;"><label style="display:inline-flex;gap:4px;align-items:center;"><input type="checkbox" '+(_foB2b?'checked':'')+' onchange="_foB2b=this.checked;_foFaqja=0;foNgarkoListen()"> vetëm B2B</label><a href="/api/admin/pxse/formularet.csv'+(_foStatusi&&_foStatusi!=='gabim'?'?statusi='+_foStatusi:'')+'" style="color:#58a6ff;">Shkarko CSV'+(_foStatusi?' (vetëm ky status)':'')+'</a><span>'+trNr(d.totali)+' rreshta</span></div>';
+const dg={}; (d.dergimet||[]).forEach(x=>{ dg[x.s]=x; });
+h+='<div style="display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px;align-items:center;"><span class="small" style="margin-right:4px;">Dërgimi:</span><button class="subnav'+(!_foDergimi?' active':'')+'" style="display:inline-block;width:auto;border:1px solid #2a313c;" onclick="_foDergimi=\'\';_foFaqja=0;foNgarkoListen()">Çdo gjendje</button><button class="subnav'+(_foDergimi==='pa'?' active':'')+'" style="display:inline-block;width:auto;border:1px solid #2a313c;" onclick="_foDergimi=\'pa\';_foFaqja=0;foNgarkoListen()">Pa kontaktuar</button>'+
+Object.keys(FO_DERGIMI).filter(k=>dg[k]).map(k=>'<button class="subnav'+(_foDergimi===k?' active':'')+'" style="display:inline-block;width:auto;border:1px solid #2a313c;" onclick="_foDergimi=\''+k+'\';_foFaqja=0;foNgarkoListen()">'+FO_DERGIMI[k]+' · '+trNr(dg[k].n)+(dg[k].sot?' (sot '+trNr(dg[k].sot)+')':'')+'</button>').join('')+
+'<span class="small">· në radhë: <b>'+trNr(d.ne_radhe||0)+'</b></span>'+
+(['gabim','pa_forme','s_hapet'].includes(_foDergimi)&&dg[_foDergimi]?'<button class="subnav" style="display:inline-block;width:auto;border:1px solid #2a313c;" onclick="foRiradhit(\''+_foDergimi+'\')">Rikthe në radhë</button>':'')+'</div>';
+h+='<div class="small" style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:8px;"><label style="display:inline-flex;gap:4px;align-items:center;"><input type="checkbox" '+(_foB2b?'checked':'')+' onchange="_foB2b=this.checked;_foFaqja=0;foNgarkoListen()"> vetëm B2B</label><a href="/api/admin/pxse/formularet.csv?x=1'+(_foStatusi&&_foStatusi!=='gabim'?'&statusi='+_foStatusi:'')+(_foDergimi&&_foDergimi!=='pa'?'&dergimi='+_foDergimi:'')+'" style="color:#58a6ff;">Shkarko CSV'+(_foStatusi||(_foDergimi&&_foDergimi!=='pa')?' (vetëm ky filtër)':'')+'</a><span>'+trNr(d.totali)+' rreshta</span></div>';
 const l=d.lista||[];
 const th=x=>'<th style="text-align:left;padding:6px 8px;border-bottom:1px solid #2a313c;color:#8b949e;font-weight:500;">'+x+'</th>';
 const td=x=>'<td style="padding:6px 8px;">'+x+'</td>';
-h+=l.length?'<div style="overflow-x:auto;"><table style="width:100%;font-size:13px;border-collapse:collapse;"><tr>'+['Domaini','Statusi','Faqja e kontaktit','Burimi','B2B'].map(th).join('')+'</tr>'+
+h+=l.length?'<div style="overflow-x:auto;"><table style="width:100%;font-size:13px;border-collapse:collapse;"><tr>'+['Domaini','Statusi','Faqja e kontaktit','Burimi','B2B','Dërgimi'].map(th).join('')+'</tr>'+
 l.map(x=>'<tr style="border-bottom:1px solid #21262d;vertical-align:top;">'+td('<b>'+trEsc(x.domaini)+'</b>')+td((x.gjendja==='gabim'?'<span style="color:#e5484d;">Gabim</span><div class="small">'+trEsc(x.gabimi||'')+'</div>':(FO_EMRAT[x.statusi]||trEsc(x.statusi||'—')))+(x.ndertuesi?'<div class="small">'+trEsc(x.ndertuesi)+'</div>':'')+(x.ai?'<div class="small">vendosi AI</div>':''))+
-td(x.url_kontakt?'<a href="'+trEsc(x.url_kontakt)+'" target="_blank" rel="noopener" style="color:#58a6ff;">'+trEsc(x.url_kontakt.replace(/^https?:\/\//,''))+'</a>':'—')+td(trEsc(x.burimi==='arkiv'?'arkivi':x.burimi==='live'?'live':'—'))+td(x.b2b?'✓':'')+'</tr>').join('')+'</table></div>'
+td(x.url_kontakt?'<a href="'+trEsc(x.url_kontakt)+'" target="_blank" rel="noopener" style="color:#58a6ff;">'+trEsc(x.url_kontakt.replace(/^https?:\/\//,''))+'</a>':'—')+td(trEsc(x.burimi==='arkiv'?'arkivi':x.burimi==='live'?'live':'—'))+td(x.b2b?'✓':'')+td(x.dergimi?(FO_DERGIMI[x.dergimi]||trEsc(x.dergimi))+(x.dergimi_shenim?'<div class="small">'+trEsc(x.dergimi_shenim)+'</div>':''):'—')+'</tr>').join('')+'</table></div>'
 :'<p class="small">Ende asnjë rezultat.</p>';
 if(d.totali>100) h+='<div style="display:flex;gap:8px;align-items:center;margin-top:8px;" class="small"><button class="subnav" style="display:inline-block;width:auto;border:1px solid #2a313c;" '+(_foFaqja?'':'disabled')+' onclick="_foFaqja--;foNgarkoListen()">‹</button>faqja '+(_foFaqja+1)+' / '+Math.ceil(d.totali/100)+'<button class="subnav" style="display:inline-block;width:auto;border:1px solid #2a313c;" '+((_foFaqja+1)*100<d.totali?'':'disabled')+' onclick="_foFaqja++;foNgarkoListen()">›</button></div>';
 t.innerHTML=h;
 }
+async function foRiradhit(k){ if(!confirm('Të rikthehen në radhë të gjitha me gjendjen “'+(FO_DERGIMI[k]||k)+'”? Ekstensioni do t’i provojë sërish.')) return;
+try{ const r=await fetch('/api/admin/pxse/formularet/riradhit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({dergimi:k})}); const d=await r.json().catch(()=>({})); if(!r.ok) alert(d.error||('HTTP '+r.status)); else alert('U rikthyen '+trNr(d.n)+'.'); }catch(e){ alert(e.message); } foNgarkoListen(); }
+async function foCilesimetNgarko(){
+const t=$('foDergimi'); if(!t) return;
+let c; try{ const r=await fetch('/api/admin/pxse/formularet/cilesimet?_='+Date.now(),{cache:'no-store'}); const d=await r.json(); if(!r.ok||d.error) throw new Error(d.error||('HTTP '+r.status)); c=d.cilesimet; }
+catch(e){ t.innerHTML='<p class="small" style="color:#e5484d;">Gabim: '+trEsc(e.message)+'</p>'; return; }
+const inp=(k,l,ph,w)=>'<label class="small" style="display:flex;flex-direction:column;gap:3px;flex:1 1 '+(w||200)+'px;">'+l+'<input id="foC_'+k+'" value="'+trEsc(c[k]||'')+'" placeholder="'+trEsc(ph||'')+'" style="padding:6px 8px;background:#0d1117;border:1px solid #2a313c;border-radius:6px;color:#e6edf3;"></label>';
+const chk=(k,l)=>'<label class="small" style="display:inline-flex;gap:5px;align-items:center;"><input type="checkbox" id="foC_'+k+'" '+(c[k]==='1'?'checked':'')+'> '+l+'</label>';
+t.innerHTML='<b>Dërgimi (faza 2): ekstensioni në Chrome</b><p class="small" style="margin:4px 0 10px;">Ekstensioni merr faqet me “✅ Formular” që nuk janë kontaktuar ende, i hap një nga një, kodi lexon fushat, serveri i plotëson (rregulla, AI vetëm kur duhet) dhe dërgon. Çdo domain kontaktohet <b>vetëm një herë</b>. CAPTCHA, login dhe gabimet ruhen më vete, për studim ose dërgim manual.</p>'+
+'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">'+inp('emri','Emri yt (detyrim)','Eduard Pepushaj')+inp('email','Email-i yt (detyrim)','hello@phronexusai.com')+inp('kompania','Kompania')+inp('uebfaqja','Uebfaqja')+inp('telefoni','Telefoni (opsional)','bosh = s’jepet')+inp('shteti','Shteti',null,120)+inp('pozicioni','Pozicioni',null,120)+'</div>'+
+'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">'+inp('subjekti','Subjekti',null,400)+inp('kufiri_ditor','Kufiri ditor (0 = pa kufi)',null,120)+'</div>'+
+'<label class="small" style="display:flex;flex-direction:column;gap:3px;margin-bottom:6px;">Mesazhi — {kompania} = emri i biznesit, {domaini} = domaini, {emri_im} = emri yt<textarea id="foC_mesazhi" rows="9" style="padding:8px;background:#0d1117;border:1px solid #2a313c;border-radius:6px;color:#e6edf3;font-family:inherit;">'+trEsc(c.mesazhi||'')+'</textarea></label>'+
+'<div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:10px;">'+chk('ai_personalizim','AI shton 1 fjali për biznesin e tyre')+chk('gjuha_faqes','Shkruaj në gjuhën e faqes')+chk('vetem_b2b','Vetëm B2B')+'</div>'+
+'<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;"><button class="btn" style="width:auto;padding:6px 16px;" onclick="foCilesimetRuaj(this)">Ruaj</button>'+
+'<span class="small">Tokeni i ekstensionit: '+(c.tokeni?'<code id="foTok" style="user-select:all;">'+trEsc(c.tokeni)+'</code>':'<i>nuk është krijuar</i>')+'</span><button class="subnav" style="display:inline-block;width:auto;border:1px solid #2a313c;" onclick="foTokenRi()">'+(c.tokeni?'Krijo token të ri':'Krijo token')+'</button></div>';
+}
+async function foCilesimetRuaj(el){
+const b={}; ['emri','email','kompania','uebfaqja','telefoni','shteti','pozicioni','subjekti','kufiri_ditor','mesazhi'].forEach(k=>{ const x=$('foC_'+k); if(x) b[k]=x.value; });
+['ai_personalizim','gjuha_faqes','vetem_b2b'].forEach(k=>{ const x=$('foC_'+k); if(x) b[k]=x.checked?'1':'0'; });
+if(!b.emri||!b.email){ alert('Emri dhe email-i janë të detyrueshëm.'); return; }
+el.disabled=true; try{ const r=await fetch('/api/admin/pxse/formularet/cilesimet',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}); const d=await r.json().catch(()=>({})); if(!r.ok) alert(d.error||('HTTP '+r.status)); else { el.textContent='U ruajt ✓'; setTimeout(()=>{ el.textContent='Ruaj'; },1500); } }catch(e){ alert(e.message); } el.disabled=false;
+}
+async function foTokenRi(){ if($('foTok')&&!confirm('Token i ri: ekstensioni me tokenin e vjetër ndalon. Vazhdo?')) return;
+try{ const r=await fetch('/api/admin/pxse/formularet/tokeni',{method:'POST'}); const d=await r.json().catch(()=>({})); if(!r.ok) alert(d.error||('HTTP '+r.status)); }catch(e){ alert(e.message); } foCilesimetNgarko(); }
 async function foVeprim(id,v){ try{ await fetch('/api/admin/pxse/formularet/'+id+'/'+v,{method:'POST'}); }catch(e){} window._foDuke=true; foNgarkoListen(); }
 async function foFshi(id){ if(!confirm('Të fshihet ky ngarkim me të gjitha rezultatet e tij?')) return; try{ await fetch('/api/admin/pxse/formularet/'+id,{method:'DELETE'}); }catch(e){} foNgarkoListen(); }
 
