@@ -2070,8 +2070,9 @@ m.innerHTML='<h2 class="h">Formularët e kontaktit</h2>'+
 '<p class="small" style="margin:2px 0 14px;">Ngarko CSV-në me domainet (kolona <b>domaini</b>; opsionale <b>url, warc_filename, warc_record_offset, warc_record_length, b2b</b>, si te biznese.csv). Për çdo domain kontrollohet nëse faqja ka <b>formular për dërgim mesazhi</b>: kur faqja e kontaktit është në arkivin e Common Crawl lexohet që andej, përndryshe hapet faqja e gjallë (robots.txt respektohet). Kodi vendos statusin, AI pyetet vetëm për formularët e paqartë. Asgjë nuk dërgohet këtu. Domainet që janë ngarkuar më parë nuk shtohen dy herë.</p>'+
 '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px;"><input type="file" id="foSkedari" accept=".csv,text/csv"><button class="btn" style="width:auto;padding:6px 16px;" onclick="foNgarko(this)">Ngarko dhe nis studimin</button></div>'+
 '<div id="foDergimi" style="border:1px solid #2a313c;border-radius:10px;padding:12px;margin-bottom:16px;"><p class="small">Duke ngarkuar cilësimet e dërgimit…</p></div>'+
+'<div id="foKlikimet" style="border:1px solid #2a313c;border-radius:10px;padding:12px;margin-bottom:16px;"><p class="small">Duke ngarkuar klikimet…</p></div>'+
 '<div id="foTrupi"><p class="small">Duke ngarkuar…</p></div>';
-foNgarkoListen(); foCilesimetNgarko();
+foNgarkoListen(); foCilesimetNgarko(); foKlikimetNgarko();
 _foTimer=setInterval(()=>{ if(curMktSub!=='formularet'||!$('foTrupi')){ clearInterval(_foTimer); _foTimer=null; return; } if(window._foDuke) foNgarkoListen(); },6000);
 }
 async function foNgarko(el){
@@ -2112,6 +2113,19 @@ t.innerHTML=h;
 }
 async function foRiradhit(k){ if(!confirm('Të rikthehen në radhë të gjitha me gjendjen “'+(FO_DERGIMI[k]||k)+'”? Ekstensioni do t’i provojë sërish.')) return;
 try{ const r=await fetch('/api/admin/pxse/formularet/riradhit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({dergimi:k})}); const d=await r.json().catch(()=>({})); if(!r.ok) alert(d.error||('HTTP '+r.status)); else alert('U rikthyen '+trNr(d.n)+'.'); }catch(e){ alert(e.message); } foNgarkoListen(); }
+async function foKlikimetNgarko(){
+const t=$('foKlikimet'); if(!t) return;
+let d; try{ const r=await fetch('/api/admin/pxse/formularet/klikimet?_='+Date.now(),{cache:'no-store'}); d=await r.json(); if(!r.ok||d.error) throw new Error(d.error||('HTTP '+r.status)); }
+catch(e){ t.innerHTML='<p class="small" style="color:#e5484d;">Gabim: '+trEsc(e.message)+'</p>'; return; }
+const L=d.lista||[]; const dt=x=>x?new Date(x).toLocaleString('sq-AL',{dateStyle:'short',timeStyle:'short'}):'—';
+let h='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><b>Kush klikoi linkun nga mesazhi</b><button class="subnav" style="display:inline-block;width:auto;border:1px solid #2a313c;" onclick="foKlikimetNgarko()">Rifresko</button></div>'+
+'<p class="small" style="margin:4px 0 8px;">Çdo mesazh ka kodin e vet te linku (utm_campaign=f-…). <b>'+trNr(L.length)+'</b> biznese kanë hapur linkun, nga të cilët <b>'+trNr(d.njeres||0)+'</b> me ndërveprim njeriu (scroll/klik). Ata pa ndërveprim shpesh janë skanerë sigurie të email-it ose CRM-së. Për follow-up zgjidh ata me ✓.</p>';
+if(!L.length){ t.innerHTML=h+'<p class="small">Ende asnjë klikim nga mesazhet me kod (vlen për mesazhet e dërguara pas këtij përditësimi).</p>'; return; }
+const th=x=>'<th style="text-align:left;padding:6px 8px;border-bottom:1px solid #2a313c;font-size:12px;color:#8b949e;">'+x+'</th>', td=x=>'<td style="padding:6px 8px;border-bottom:1px solid #1f242c;font-size:13px;">'+x+'</td>';
+h+='<div style="overflow:auto;max-height:340px;"><table style="width:100%;border-collapse:collapse;"><tr>'+['Biznesi','Njeri?','Klikimi i parë','Klikimi i fundit','Vizita','Mesazhi u dërgua'].map(th).join('')+'</tr>'+
+L.map(x=>'<tr>'+td('<a href="https://'+trEsc(x.domaini)+'" target="_blank" rel="noopener" style="color:#58a6ff;">'+trEsc(x.domaini)+'</a>'+(x.url_kontakt?' · <a href="'+trEsc(x.url_kontakt)+'" target="_blank" rel="noopener" style="color:#8b949e;" class="small">kontakti</a>':''))+td(x.nderveproi?'✓':'—')+td(dt(x.e_para))+td(dt(x.e_fundit))+td(trNr(x.vizita))+td(dt(x.dergimi_at))+'</tr>').join('')+'</table></div>';
+t.innerHTML=h;
+}
 async function foCilesimetNgarko(){
 const t=$('foDergimi'); if(!t) return;
 let c; try{ const r=await fetch('/api/admin/pxse/formularet/cilesimet?_='+Date.now(),{cache:'no-store'}); const d=await r.json(); if(!r.ok||d.error) throw new Error(d.error||('HTTP '+r.status)); c=d.cilesimet; }
