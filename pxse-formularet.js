@@ -602,6 +602,8 @@ module.exports = function (app, pool, iAdmin) {
         }
       }
       mesazhi = pxfoShenjoLinket(mesazhi, rr.id);
+      // Edhe fusha "Website" merr kodin e biznesit: shpesh marresi klikon uebfaqen e derguesit ne CRM/email.
+      for (const k of Object.keys(vlerat)) { if (typeof vlerat[k] === 'string' && c.uebfaqja && vlerat[k] === c.uebfaqja && /phronexusai\.com/i.test(vlerat[k])) vlerat[k] = pxfoShenjoLinket(vlerat[k], rr.id); }
       for (const k of Object.keys(vlerat)) { if (vlerat[k] === '\u0000MSG') vlerat[k] = mesazhi; else if (vlerat[k] === '\u0000SUBJ') vlerat[k] = subjekti; }
       res.json({ ok: true, vlerat, mesazhi, subjekti, ai: aiPerdor });
     } catch (e) { res.status(500).json({ error: e.message }); }
