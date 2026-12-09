@@ -347,6 +347,8 @@ async function pxfoAIPlotesim(c, info, mesazhiBaze, subjektiBaze, fushatMbetur) 
 function pxfoKodi(id) { return 'f-' + Number(id).toString(36); }
 function pxfoIdNgaKodi(k) { const m = /^f-([0-9a-z]+)$/.exec(String(k || '').trim().toLowerCase()); return m ? parseInt(m[1], 36) : null; }
 function pxfoShenjoLinket(tekst, id) {
+  // Domaini pa https:// (p.sh. "phronexusai.com") kthehet ne link te plote; email-et (info@phronexusai.com) nuk preken.
+  tekst = String(tekst || '').replace(/(^|[^@\w.\/-])((?:www\.)?phronexusai\.com)(?![\w-]*@)(?=$|[\/\s.,;:!?)\]"'<>])/gi, (m, p, d) => p + 'https://' + d);
   return String(tekst || '').replace(/https?:\/\/(?:www\.)?phronexusai\.com[^\s<>"')\]]*/gi, (m) => {
     let fund = ''; while (/[.,;:!?]$/.test(m)) { fund = m.slice(-1) + fund; m = m.slice(0, -1); }
     try {
