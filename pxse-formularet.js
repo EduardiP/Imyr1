@@ -360,6 +360,42 @@ function pxfoShenjoLinket(tekst, id) {
   });
 }
 
+// Mesazhi duhet te hyje ne kufirin e karaktereve te formularit: AI e shkurton duke ruajtur linkun; rezerve pa AI.
+function pxfoPrejShkurt(tekst, kufi) {
+  tekst = String(tekst || ''); if (!kufi || tekst.length <= kufi) return tekst;
+  const m = /https?:\/\/(?:www\.)?phronexusai\.com[^\s<>"')\]]*/i.exec(tekst);
+  const link = m ? m[0].replace(/[.,;:!?]+$/, '') : '';
+  const pa = (link ? tekst.replace(m[0], ' ') : tekst).replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+  const vend = kufi - (link ? link.length + 1 : 0);
+  if (vend < 20) return link && link.length <= kufi ? link : tekst.slice(0, kufi);
+  let t = pa.slice(0, vend);
+  if (pa.length > vend) {
+    const fund = Math.max(t.lastIndexOf('. '), t.lastIndexOf('! '), t.lastIndexOf('? '), t.lastIndexOf('\n'));
+    t = fund > vend * 0.5 ? t.slice(0, fund + 1) : t.slice(0, t.lastIndexOf(' ') > 0 ? t.lastIndexOf(' ') : vend - 1).replace(/[\s,;:]+$/, '') + '…';
+  }
+  t = t.trim();
+  return (link ? t + ' ' + link : t).slice(0, kufi);
+}
+async function pxfoShkurto(mesazhi, kufi) {
+  mesazhi = String(mesazhi || ''); kufi = parseInt(kufi, 10) || 0;
+  if (!kufi || mesazhi.length <= kufi) return mesazhi;
+  const m = /https?:\/\/(?:www\.)?phronexusai\.com[^\s<>"')\]]*/i.exec(mesazhi);
+  const link = m ? m[0].replace(/[.,;:!?]+$/, '') : '';
+  if (pxfoCelesi() && kufi >= 120) {
+    const synimi = Math.floor(kufi * 0.85);
+    const prompt = 'Shorten this contact-form message to at most ' + synimi + ' characters in total (spaces and the link included). Keep the same language, the same honest meaning, the sender name and the main offer.' +
+      (link ? ' Keep this link exactly as written, character for character, with nothing attached to it: ' + link : '') + ' Drop the least important sentences first. Return JSON only: {"mesazhi": "..."}\n\nMessage:\n' + mesazhi;
+    try {
+      const r = await pxfoMerr('https://api.openai.com/v1/chat/completions', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + pxfoCelesi() },
+        body: JSON.stringify({ model: PXFO_MODELI, temperature: 0.3, messages: [{ role: 'user', content: prompt }], response_format: { type: 'json_object' } }) }, 45000, 'json');
+      const t = (((((r && r.trupi) || {}).choices || [])[0] || {}).message || {}).content || '';
+      const x = String((JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1)) || {}).mesazhi || '').trim();
+      if (x.length >= 40 && x.length <= kufi && (!link || x.includes(link))) return x;
+    } catch (e) {}
+  }
+  return pxfoPrejShkurt(mesazhi, kufi);
+}
+
 module.exports = function (app, pool, iAdmin) {
   let duke = false;
   (async () => {
@@ -582,7 +618,7 @@ module.exports = function (app, pool, iAdmin) {
       const rr = (await pool.query('SELECT id, domaini FROM pxse_formularet WHERE id=$1', [parseInt(b.id, 10)])).rows[0];
       if (!rr) return res.status(404).json({ error: 'Rreshti nuk u gjet.' });
       const fushat = (Array.isArray(b.fushat) ? b.fushat : []).slice(0, 40).map(f => ({ k: String(f.k || ''), etiketa: String(f.etiketa || '').slice(0, 200), emri: String(f.emri || '').slice(0, 100), id: String(f.id || '').slice(0, 100),
-        placeholder: String(f.placeholder || '').slice(0, 150), lloji: String(f.lloji || '').slice(0, 20), detyrueshem: !!f.detyrueshem, opsionet: (Array.isArray(f.opsionet) ? f.opsionet : []).map(x => String(x).slice(0, 80)).slice(0, 60) }));
+        placeholder: String(f.placeholder || '').slice(0, 150), lloji: String(f.lloji || '').slice(0, 20), detyrueshem: !!f.detyrueshem, max: Math.min(100000, Math.max(0, parseInt(f.max, 10) || 0)), opsionet: (Array.isArray(f.opsionet) ? f.opsionet : []).map(x => String(x).slice(0, 80)).slice(0, 60) }));
       const v = { kompania: pxfoEmriKompanise(rr.domaini, b.titulli), domaini: rr.domaini, emri_im: c.emri || c.kompania };
       let mesazhi = pxfoMbush(c.mesazhi, v), subjekti = pxfoMbush(c.subjekti, v);
       const vlerat = {}; const mbetur = [];
@@ -606,8 +642,21 @@ module.exports = function (app, pool, iAdmin) {
       mesazhi = pxfoShenjoLinket(mesazhi, rr.id);
       // Edhe fusha "Website" merr kodin e biznesit: shpesh marresi klikon uebfaqen e derguesit ne CRM/email.
       for (const k of Object.keys(vlerat)) { if (typeof vlerat[k] === 'string' && c.uebfaqja && vlerat[k] === c.uebfaqja && /phronexusai\.com/i.test(vlerat[k])) vlerat[k] = pxfoShenjoLinket(vlerat[k], rr.id); }
+      // Kufiri i karaktereve te fushes se mesazhit (maxlength): shkurto para se te dergohet.
+      const fM = fushat.find(f => vlerat[f.k] === '\u0000MSG' && f.max > 0);
+      if (fM && mesazhi.length > fM.max) mesazhi = await pxfoShkurto(mesazhi, fM.max);
       for (const k of Object.keys(vlerat)) { if (vlerat[k] === '\u0000MSG') vlerat[k] = mesazhi; else if (vlerat[k] === '\u0000SUBJ') vlerat[k] = subjekti; }
+      for (const f of fushat) { if (f.max > 0 && typeof vlerat[f.k] === 'string' && vlerat[f.k].length > f.max && vlerat[f.k] !== mesazhi) vlerat[f.k] = vlerat[f.k].slice(0, f.max); }
       res.json({ ok: true, vlerat, mesazhi, subjekti, ai: aiPerdor });
+    } catch (e) { res.status(500).json({ error: e.message }); }
+  });
+  // Faqja tha "mesazhi shume i gjate": shkurtoje mesazhin per kete kufi (linku me kod ruhet).
+  app.post('/api/pxse-ext/formularet/shkurto', async (req, res) => {
+    try {
+      const c = await ext(req, res); if (!c) return;
+      const b = req.body || {};
+      const kufi = Math.min(100000, Math.max(30, parseInt(b.kufi, 10) || 0));
+      res.json({ ok: true, mesazhi: await pxfoShkurto(String(b.mesazhi || '').slice(0, 5000), kufi) });
     } catch (e) { res.status(500).json({ error: e.message }); }
   });
   app.post('/api/pxse-ext/formularet/rezultati', async (req, res) => {
@@ -637,4 +686,4 @@ module.exports = function (app, pool, iAdmin) {
   });
 };
 module.exports.pxfoKlasifiko = pxfoKlasifiko; // per testim
-module.exports.pxfoRregull = pxfoRregull; module.exports.pxfoShenjoLinket = pxfoShenjoLinket; module.exports.pxfoEmriKompanise = pxfoEmriKompanise; // per testim
+module.exports.pxfoRregull = pxfoRregull; module.exports.pxfoShenjoLinket = pxfoShenjoLinket; module.exports.pxfoPrejShkurt = pxfoPrejShkurt; module.exports.pxfoShkurto = pxfoShkurto; module.exports.pxfoEmriKompanise = pxfoEmriKompanise; // per testim
