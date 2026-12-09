@@ -303,6 +303,11 @@ function pxfoRregull(f, c, mesazhi, subjekti) {
     if (/privacy|terms|consent|agree|accept|gdpr|datenschutz|policy|zustimm|acepto|j'accepte/.test(t)) return true;
     return undefined;
   }
+  // Fusha te zakonshme te formave B2B: zgjidhen pa AI. '__tjeter__' = opsioni "Partnership/Other/General" ose i pari; '__pare__' = opsioni i pare real.
+  const zgjedhje = l === 'select' || l === 'radio';
+  if (/team.?size|company.?size|employees|number of (users|employees|seats)|headcount|seats|monthly.?active|\bmau\b|volume|how many/.test(t)) return zgjedhje ? '__pare__' : (l === 'number' ? '5' : '1-10');
+  if (zgjedhje && /country|land|país|pays|paese/.test(t)) return c.shteti || '__tjeter__';
+  if (zgjedhje && /subject|topic|help with|inquiry|enquiry|reason|regarding|interest|product|department|how did you hear|type|category|what.*about/.test(t)) return '__tjeter__';
   if (l === 'textarea' || /message|comment|inquiry|enquiry|how can we help|details|nachricht|mensaje|messaggio|mensagem|your question|description/.test(t)) return l === 'textarea' || l === 'text' ? mesazhi : undefined;
   if (l === 'email' || /e-?mail|courriel/.test(t)) return c.email;
   if (/first.?name|vorname|given|prénom|prenom|nombre(?!.*apellido)/.test(t)) return emri1 || '';
@@ -310,7 +315,8 @@ function pxfoRregull(f, c, mesazhi, subjekti) {
   if (/company|organi[sz]ation|business name|firma|unternehmen|empresa|société|societe|azienda/.test(t)) return c.kompania;
   if (/website|url|web ?site|homepage|domain/.test(t) || l === 'url') return c.uebfaqja;
   if (l === 'tel' || /phone|tel\b|telefon|mobile|móvil|cellulare/.test(t)) return c.telefoni || undefined;
-  if (/job ?title|position|\brole\b|funktion|cargo/.test(t) && l !== 'select') return c.pozicioni;
+  if (/job ?title|position|\brole\b|designation|funktion|cargo/.test(t) && !zgjedhje) return c.pozicioni;
+  if (zgjedhje && /job ?title|position|\brole\b|designation/.test(t)) return '__tjeter__';
   if (/subject|topic|betreff|asunto|objet|oggetto|regarding|\btitle\b/.test(t) && l !== 'select') return subjekti;
   if (/country|land|país|pays|paese/.test(t) && l !== 'select') return c.shteti;
   if (/full.?name|your name|\bname\b|\bnom\b|\bnome\b|\bemri\b/.test(t) && !/company|business|user/.test(t)) return c.emri;
@@ -326,7 +332,7 @@ async function pxfoAIPlotesim(c, info, mesazhiBaze, subjektiBaze, fushatMbetur) 
     'Tasks:\n' +
     (personalizo ? '1) "mesazhi": rewrite the base message lightly. Keep every fact, the link and the opt-out sentence. You may add at most ONE short sentence showing you understood what this business does, based only on the page info above. Max 130 words. Language: ' + gjuha + '.\n2) "subjekti": a short subject line in the same language, based on the base subject.\n'
       : '1) "mesazhi": return the base message unchanged' + (gjuha !== 'en' ? ', translated to language ' + gjuha : '') + '.\n2) "subjekti": the base subject' + (gjuha !== 'en' ? ' translated' : '') + '.\n') +
-    '3) "fushat": an object with a value for each form field key listed below. For select/radio return exactly one of the given options (text). For checkbox return true only if it is consent needed to send the message, false for newsletters/marketing. If a field does not apply or needs data not in the profile, return "" (empty).\n\n' +
+    '3) "fushat": an object with a value for each form field key listed below. For select/radio return exactly one of the given options (text), choose "Partnership", "Other" or "General" style options when about the reason of contact, and the smallest option for company/team size. For checkbox return true only if it is consent needed to send the message, false for newsletters/marketing. If a field does not apply or needs data not in the profile, return "" (empty).\n\n' +
     'Base subject: ' + subjektiBaze + '\nBase message:\n' + mesazhiBaze + '\n\nForm fields: ' + JSON.stringify(fushatMbetur.map(f => ({ key: f.k, label: f.etiketa, name: f.emri, type: f.lloji, required: !!f.detyrueshem, options: (f.opsionet || []).slice(0, 40) }))) + '\n\nAnswer JSON only: {"mesazhi": "...", "subjekti": "...", "fushat": {"key": value}}';
   try {
     const r = await pxfoMerr('https://api.openai.com/v1/chat/completions', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + pxfoCelesi() },
@@ -511,7 +517,8 @@ module.exports = function (app, pool, iAdmin) {
     try {
       const lloji = String((req.body || {}).dergimi || '');
       if (!['gabim', 'pa_forme', 's_hapet', 'ne_proces'].includes(lloji)) return res.status(400).json({ error: 'Lloj i palejuar.' });
-      const r = await pool.query('UPDATE pxse_formularet SET dergimi=NULL, dergimi_at=NULL, dergimi_shenim=NULL WHERE dergimi=$1', [lloji]);
+      // "asnjë konfirmim" mund te jete derguar realisht: nuk rikthehet, qe te mos dergohet dy here.
+      const r = await pool.query("UPDATE pxse_formularet SET dergimi=NULL, dergimi_at=NULL, dergimi_shenim=NULL WHERE dergimi=$1 AND COALESCE(dergimi_shenim,'') NOT LIKE 'asnjë konfirmim%'", [lloji]);
       res.json({ ok: true, n: r.rowCount });
     } catch (e) { res.status(500).json({ error: e.message }); }
   });
