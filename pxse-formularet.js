@@ -330,7 +330,7 @@ async function pxfoAIPlotesim(c, info, mesazhiBaze, subjektiBaze, fushatMbetur) 
     'Sender profile (use ONLY these facts, never invent personal data): ' + JSON.stringify({ name: c.emri, email: c.email, company: c.kompania, website: c.uebfaqja, phone: c.telefoni || '', country: c.shteti, job_title: c.pozicioni }) + '\n' +
     'Target website: ' + info.domaini + '\nPage title: ' + String(info.titulli || '').slice(0, 200) + '\nMeta description: ' + String(info.pershkrimi || '').slice(0, 400) + '\nPage text start: ' + String(info.teksti || '').slice(0, 600) + '\n\n' +
     'Tasks:\n' +
-    (personalizo ? '1) "mesazhi": rewrite the base message lightly. Keep every fact, the link and the opt-out sentence. You may add at most ONE short sentence showing you understood what this business does, based only on the page info above. Max 130 words. Language: ' + gjuha + '.\n2) "subjekti": a short subject line in the same language, based on the base subject.\n'
+    (personalizo ? '1) "mesazhi": rewrite the base message lightly. Keep every fact, the link exactly as written (no punctuation added to it) and the opt-out sentence. You may add at most ONE short sentence showing you understood what this business does, based only on the page info above. Max 130 words. Language: ' + gjuha + '.\n2) "subjekti": a short subject line in the same language, based on the base subject.\n'
       : '1) "mesazhi": return the base message unchanged' + (gjuha !== 'en' ? ', translated to language ' + gjuha : '') + '.\n2) "subjekti": the base subject' + (gjuha !== 'en' ? ' translated' : '') + '.\n') +
     '3) "fushat": an object with a value for each form field key listed below. For select/radio return exactly one of the given options (text), choose "Partnership", "Other" or "General" style options when about the reason of contact, and the smallest option for company/team size. For checkbox return true only if it is consent needed to send the message, false for newsletters/marketing. If a field does not apply or needs data not in the profile, return "" (empty).\n\n' +
     'Base subject: ' + subjektiBaze + '\nBase message:\n' + mesazhiBaze + '\n\nForm fields: ' + JSON.stringify(fushatMbetur.map(f => ({ key: f.k, label: f.etiketa, name: f.emri, type: f.lloji, required: !!f.detyrueshem, options: (f.opsionet || []).slice(0, 40) }))) + '\n\nAnswer JSON only: {"mesazhi": "...", "subjekti": "...", "fushat": {"key": value}}';
@@ -341,6 +341,21 @@ async function pxfoAIPlotesim(c, info, mesazhiBaze, subjektiBaze, fushatMbetur) 
     const t = (((r.trupi.choices || [])[0] || {}).message || {}).content || '';
     return JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1));
   } catch (e) { return null; }
+}
+
+// Çdo mesazh merr kodin e vet te linkut (utm_campaign=f-<id ne baze 36>), qe te dihet cili biznes klikoi.
+function pxfoKodi(id) { return 'f-' + Number(id).toString(36); }
+function pxfoIdNgaKodi(k) { const m = /^f-([0-9a-z]+)$/.exec(String(k || '').trim().toLowerCase()); return m ? parseInt(m[1], 36) : null; }
+function pxfoShenjoLinket(tekst, id) {
+  return String(tekst || '').replace(/https?:\/\/(?:www\.)?phronexusai\.com[^\s<>"')\]]*/gi, (m) => {
+    let fund = ''; while (/[.,;:!?]$/.test(m)) { fund = m.slice(-1) + fund; m = m.slice(0, -1); }
+    try {
+      const u = new URL(m);
+      if (!u.searchParams.get('utm_source')) u.searchParams.set('utm_source', 'formular');
+      u.searchParams.set('utm_campaign', pxfoKodi(id));
+      return u.toString() + fund;
+    } catch (e) { return m + fund; }
+  });
 }
 
 module.exports = function (app, pool, iAdmin) {
@@ -586,6 +601,7 @@ module.exports = function (app, pool, iAdmin) {
           for (const f of mbetur) if (fa[f.k] !== undefined && fa[f.k] !== '') vlerat[f.k] = fa[f.k];
         }
       }
+      mesazhi = pxfoShenjoLinket(mesazhi, rr.id);
       for (const k of Object.keys(vlerat)) { if (vlerat[k] === '\u0000MSG') vlerat[k] = mesazhi; else if (vlerat[k] === '\u0000SUBJ') vlerat[k] = subjekti; }
       res.json({ ok: true, vlerat, mesazhi, subjekti, ai: aiPerdor });
     } catch (e) { res.status(500).json({ error: e.message }); }
@@ -601,6 +617,20 @@ module.exports = function (app, pool, iAdmin) {
       res.json({ ok: true });
     } catch (e) { res.status(500).json({ error: e.message }); }
   });
+
+  // Bizneset qe klikuan linkun nga mesazhi (te dhenat vijne nga pxse_hyrjet_burimi.utm_campaign = 'f-...').
+  app.get('/api/admin/pxse/formularet/klikimet', iAdmin, async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    try {
+      const v = (await pool.query(`SELECT utm_campaign k, MIN(koha) e_para, MAX(koha) e_fundit, COUNT(*)::int vizita, BOOL_OR(nderveproi) nderveproi
+        FROM pxse_hyrjet_burimi WHERE utm_campaign LIKE 'f-%' GROUP BY 1 ORDER BY 3 DESC LIMIT 500`).catch(() => ({ rows: [] }))).rows;
+      const ids = v.map(x => pxfoIdNgaKodi(x.k)).filter(x => x != null);
+      const d = ids.length ? (await pool.query('SELECT id, domaini, url_kontakt, dergimi, dergimi_at FROM pxse_formularet WHERE id = ANY($1::int[])', [ids])).rows : [];
+      const sipasId = {}; d.forEach(x => { sipasId[x.id] = x; });
+      const lista = v.map(x => { const r = sipasId[pxfoIdNgaKodi(x.k)] || {}; return { domaini: r.domaini || '(i panjohur ' + x.k + ')', url_kontakt: r.url_kontakt || null, dergimi_at: r.dergimi_at || null, e_para: x.e_para, e_fundit: x.e_fundit, vizita: x.vizita, nderveproi: !!x.nderveproi }; });
+      res.json({ ok: true, lista, njeres: lista.filter(x => x.nderveproi).length });
+    } catch (e) { res.status(500).json({ error: e.message }); }
+  });
 };
 module.exports.pxfoKlasifiko = pxfoKlasifiko; // per testim
-module.exports.pxfoRregull = pxfoRregull; module.exports.pxfoEmriKompanise = pxfoEmriKompanise; // per testim
+module.exports.pxfoRregull = pxfoRregull; module.exports.pxfoShenjoLinket = pxfoShenjoLinket; module.exports.pxfoEmriKompanise = pxfoEmriKompanise; // per testim
