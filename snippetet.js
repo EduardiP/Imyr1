@@ -85,10 +85,22 @@ async function ngaCelesi(pool, celes) {
 module.exports = function (app, pool, iLoguar, beCeles) {
 
   init(pool).catch(e => console.error('snippetet init:', e.message));
+  // Bizneset e reja (te regjistruara pas rinisjes se serverit) marrin "Space 1" brenda 1 minute,
+  // njesoj si te vjetrat — jo vetem kur riniset serveri.
+  const spaceIPare = (biznesId) => pool.query(`
+    INSERT INTO snippetet (biznes_id, celes, emri, madhesia_desktop, madhesia_mobile, pozicioni, snippet_active, first_seen_at, last_seen_at)
+    SELECT b.id, b.celes, 'Space 1', COALESCE(b.madhesia_desktop, '${STANDARD_D}'), COALESCE(b.madhesia_mobile, '${STANDARD_M}'),
+           COALESCE(b.pozicioni_reklames, 'qender'), COALESCE(b.snippet_active, false), b.first_seen_at, b.last_seen_at
+    FROM bizneset b
+    WHERE b.celes IS NOT NULL ${biznesId ? 'AND b.id = $1' : "AND b.created_at > now() - interval '2 days'"}
+      AND NOT EXISTS (SELECT 1 FROM snippetet s WHERE s.biznes_id = b.id)
+    ON CONFLICT (celes) DO NOTHING`, biznesId ? [biznesId] : []);
+  setInterval(() => { spaceIPare().catch(() => {}); }, 60 * 1000).unref();
 
   // Listo snippet-et e biznesit (te loguar)
   app.get('/api/snippetet', iLoguar, async (req, res) => {
     try {
+      await spaceIPare(req.biznesId).catch(() => {});
       const r = await pool.query(
         `SELECT id, celes, emri, madhesia_desktop, madhesia_mobile, pozicioni, snippet_active, pauzuar, krijuar_at
          FROM snippetet WHERE biznes_id=$1 ORDER BY id ASC`, [req.biznesId]);
