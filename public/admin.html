@@ -1368,10 +1368,12 @@ bizRenderGrid(_bizList, m);
 }catch(e){ const el=$('bizGrid'); if(el) el.innerHTML='<p class="small">Gabim gjatë ngarkimit.</p>'; }
 }
 // ── Vizitorët pa login në faqen kryesore (një shfletues = një vizitor në ditë) ──
-async function vizNgarko(){
+let _vizDite=14;
+async function vizNgarko(n){
 const v=$('vizTregues'); if(!v) return;
+if(n) _vizDite=n;
 let d=null;
-try{ const r=await fetch('/api/admin/pxse/vizitat?dite=14&_='+Date.now(),{cache:'no-store'}); d=await r.json(); if(!r.ok||!d||d.error) throw new Error((d&&d.error)||('HTTP '+r.status)); }
+try{ const r=await fetch('/api/admin/pxse/vizitat?dite='+_vizDite+'&_='+Date.now(),{cache:'no-store'}); d=await r.json(); if(!r.ok||!d||d.error) throw new Error((d&&d.error)||('HTTP '+r.status)); }
 catch(e){ v.innerHTML='<p class="small" style="color:#e5484d;">Vizitorët: '+(/404/.test(e.message)?'zëvendëso pxse-admin-analitika.js dhe prit deploy-in.':String(e.message).replace(/</g,'&lt;'))+'</p>'; return; }
 const dt=d.ditet||[], sot=dt[dt.length-1]||{te_rinj:0,unike:0,kthyer:0}, dje=dt[dt.length-2]||{te_rinj:0,unike:0};
 const nr=x=>Number(x||0).toLocaleString('sq-AL');
@@ -1382,7 +1384,8 @@ const grafik='<div style="display:flex;align-items:flex-end;gap:4px;height:70px;
 const hU=Math.round(x.unike/mx*60), hR=Math.round(x.te_rinj/mx*60);
 return '<div title="'+x.dita+': '+x.te_rinj+' të rinj, '+x.unike+' unikë" style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:70px;">'+
 '<div style="height:'+Math.max(0,hU-hR)+'px;background:#2f81f74d;border-radius:3px 3px 0 0;"></div><div style="height:'+hR+'px;background:#2f81f7;border-radius:'+(hU>hR?'0':'3px 3px')+' 0 0;"></div><div style="height:2px;background:#2a313c;"></div></div>'; }).join('')+'</div>'+
-'<div style="display:flex;justify-content:space-between;" class="small"><span>'+(dt[0]?dt[0].dita.slice(5):'')+'</span><span>sot</span></div>';
+'<div style="display:flex;justify-content:space-between;" class="small"><span>'+(dt[0]?dt[0].dita.slice(5):'')+'</span><span>sot</span></div>'+
+'<div class="small" style="margin-top:6px;">Periudha: '+[7,14,30,90,180,365].map(k=>'<a href="#" onclick="vizNgarko('+k+');return false;" style="margin-right:8px;'+(k===_vizDite?'font-weight:700;text-decoration:underline;':'')+'">'+k+' ditë</a>').join('')+'</div>';
 v.innerHTML='<div class="small" style="margin:0 0 6px;font-weight:600;">Vizitorët pa login në faqet publike (të gjitha) · sot</div>'+
 '<div style="display:flex;gap:8px;flex-wrap:wrap;">'+
 kub(nr(sot.te_rinj),'vizitorë të rinj','Shfletues që hapin faqen për herë të parë',dje.te_rinj)+
@@ -1393,19 +1396,28 @@ grafik+
 '<p class="small" style="margin:6px 0 0;color:#8b949e;">Blu e fortë = të rinj, blu e lehtë = u kthyen. Kush është i loguar nuk numërohet. I njëjti person me telefon dhe kompjuter, ose në dritare private, numërohet veç.'+(d.fillimi?' Numërimi nisi më '+d.fillimi+'.':' Numërimi nis me vizitën e parë pas këtij ndryshimi.')+'</p>';
 }
 // ── Nga erdhën vizitorët e rinj (vetëm hera e parë e shfletuesit, pa login) ──
-async function hyrjetNgarko(){
+let _hyrDite=7, _hyrDita='';
+async function hyrjetNgarko(n, dita){
 const v=$('hyrjetBurimi'); if(!v) return;
+if(n){ _hyrDite=n; _hyrDita=''; }
+if(dita!==undefined) _hyrDita=dita||'';
 let d=null;
-try{ const r=await fetch('/api/admin/pxse/hyrjet?dite=7&_='+Date.now(),{cache:'no-store'}); d=await r.json(); if(!r.ok||!d||d.error) throw new Error((d&&d.error)||('HTTP '+r.status)); }
+try{ const r=await fetch('/api/admin/pxse/hyrjet?dite='+_hyrDite+(_hyrDita?'&dita='+encodeURIComponent(_hyrDita):'')+'&_='+Date.now(),{cache:'no-store'}); d=await r.json(); if(!r.ok||!d||d.error) throw new Error((d&&d.error)||('HTTP '+r.status)); }
 catch(e){ v.innerHTML='<p class="small" style="color:#e5484d;">Burimi i vizitorëve: '+(/404/.test(e.message)?'zëvendëso pxse-admin-analitika.js dhe prit deploy-in.':esc(e.message))+'</p>'; return; }
 const nr=x=>Number(x||0).toLocaleString('sq-AL');
 const ora=t=>{ try{ return new Date(t).toLocaleString('sq-AL',{timeZone:'Europe/Berlin',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}); }catch(e){ return ''; } };
 const th='style="text-align:left;padding:6px 8px;border-bottom:1px solid #2a313c;color:#8b949e;font-weight:600;"', td='style="padding:6px 8px;border-bottom:1px solid #1d232c;vertical-align:top;"';
 const permb=(d.permb||[]).map(x=>'<tr><td '+td+'>'+esc(x.burimi)+'</td><td '+td+'>'+nr(x.vizitore)+'</td><td '+td+'>'+nr(x.njerez)+(x.vizitore?' <span style="color:#8b949e;">('+Math.round(x.njerez/x.vizitore*100)+'%)</span>':'')+'</td></tr>').join('');
 const lista=(d.lista||[]).map(x=>'<tr><td '+td+'>'+ora(x.koha)+'</td><td '+td+'>'+esc(x.burimi)+(x.ref_faqja&&x.ref_faqja!=='/'?'<div class="small" style="color:#8b949e;">'+esc(x.ref_faqja)+'</div>':'')+(x.utm_campaign?'<div class="small" style="color:#8b949e;">'+esc(x.utm_campaign)+'</div>':'')+'</td><td '+td+'>'+esc(x.faqja||'/')+'</td><td '+td+'>'+esc(x.pajisja||'')+' · '+esc(x.shfletuesi||'')+'<div class="small" style="color:#8b949e;">'+esc(x.gjuha||'')+(x.ekrani?' · '+esc(x.ekrani):'')+'</div></td><td '+td+' title="'+(x.nderveproi?'Bëri scroll, klik, prekje ose shtypi tast':'Asnjë veprim: mund të jetë robot, ose njeri që u largua menjëherë')+'">'+(x.nderveproi?'<span style="color:#3fb950;">✓ njeri</span>':'<span style="color:#8b949e;">— pa veprim</span>')+'</td></tr>').join('');
-v.innerHTML='<div class="small" style="margin:0 0 6px;font-weight:600;">Nga erdhën vizitorët e rinj · 7 ditët e fundit</div>'+
+const sotB=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Berlin'});
+const zgjedhja='<div class="small" style="margin:0 0 8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;">Periudha: '+
+[1,7,30,90].map(k=>'<a href="#" onclick="hyrjetNgarko('+k+');return false;" style="'+(!_hyrDita&&k===_hyrDite?'font-weight:700;text-decoration:underline;':'')+'">'+(k===1?'24 orët':k+' ditë')+'</a>').join('')+
+' · Vetëm një ditë: <input type="date" value="'+esc(_hyrDita||'')+'" max="'+sotB+'" onchange="hyrjetNgarko(0,this.value)" style="background:#0d1117;color:inherit;border:1px solid #2a313c;border-radius:6px;padding:2px 6px;">'+
+(_hyrDita?' <a href="#" onclick="hyrjetNgarko('+_hyrDite+');return false;">✕</a>':'')+'</div>';
+const titulli=_hyrDita?('më '+_hyrDita.split('-').reverse().join('.')):(_hyrDite===1?'24 orët e fundit':_hyrDite+' ditët e fundit');
+v.innerHTML='<div class="small" style="margin:0 0 6px;font-weight:600;">Nga erdhën vizitorët e rinj · '+titulli+'</div>'+zgjedhja+
 (permb?'<div style="overflow-x:auto;"><table style="border-collapse:collapse;font-size:13px;min-width:320px;"><tr><th '+th+'>Burimi</th><th '+th+'>Të rinj</th><th '+th+'>Bënë veprim</th></tr>'+permb+'</table></div>':'<p class="small">Ende asnjë vizitor i ri i regjistruar.</p>')+
-(lista?'<details style="margin-top:8px;"><summary class="small" style="cursor:pointer;">Të fundit (60) · ora e Berlinit</summary><div style="overflow-x:auto;"><table style="border-collapse:collapse;font-size:13px;min-width:640px;margin-top:6px;"><tr><th '+th+'>Koha</th><th '+th+'>Burimi</th><th '+th+'>Faqja e parë</th><th '+th+'>Pajisja</th><th '+th+'>Njeri?</th></tr>'+lista+'</table></div></details>':'')+
+(lista?'<details style="margin-top:8px;"><summary class="small" style="cursor:pointer;">Lista e vizitave ('+(d.lista||[]).length+(_hyrDita?'':' të fundit')+') · ora e Berlinit</summary><div style="overflow-x:auto;"><table style="border-collapse:collapse;font-size:13px;min-width:640px;margin-top:6px;"><tr><th '+th+'>Koha</th><th '+th+'>Burimi</th><th '+th+'>Faqja e parë</th><th '+th+'>Pajisja</th><th '+th+'>Njeri?</th></tr>'+lista+'</table></div></details>':'')+
 '<p class="small" style="margin:6px 0 0;color:#8b949e;">"direct" = shfletuesi nuk dërgoi nga erdhi (email, aplikacione, adresë e shkruar). "Bënë veprim" = scroll, klik, prekje ose tast: robotët zakonisht s\'bëjnë asnjë. Robotët e njohur nuk numërohen fare.'+(d.fillimi?' Matja nisi më '+d.fillimi+'.':' Matja nis me vizitorin e parë pas këtij ndryshimi.')+'</p>';
 }
 function bizFiltro(q){
