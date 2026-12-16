@@ -112,14 +112,18 @@ module.exports = function (app, pool, iAdmin) {
   app.get('/api/admin/pxse/hyrjet', iAdmin, async (req, res) => {
     res.set('Cache-Control', 'no-store');
     try {
-      const dite = Math.min(90, Math.max(1, parseInt(req.query.dite, 10) || 7));
+      const dite = Math.min(365, Math.max(1, parseInt(req.query.dite, 10) || 7));
+      // ?dita=YYYY-MM-DD → vetem ajo dite (ora e Berlinit); perndryshe N ditet e fundit
+      const dita = /^\d{4}-\d{2}-\d{2}$/.test(String(req.query.dita || '')) ? String(req.query.dita) : null;
       const burimi = `COALESCE(utm_source, ref_domain, 'direct')`;
+      const ku = dita ? `(koha AT TIME ZONE 'Europe/Berlin')::date = $1::date` : `koha > now() - ($1 || ' days')::interval`;
+      const arg = [dita || String(dite)];
       const permb = (await pool.query(`SELECT ${burimi} burimi, COUNT(*)::int vizitore, COUNT(*) FILTER (WHERE nderveproi)::int njerez
-        FROM pxse_hyrjet_burimi WHERE koha > now() - ($1 || ' days')::interval GROUP BY 1 ORDER BY 2 DESC LIMIT 30`, [String(dite)])).rows;
+        FROM pxse_hyrjet_burimi WHERE ${ku} GROUP BY 1 ORDER BY 2 DESC LIMIT 50`, arg)).rows;
       const lista = (await pool.query(`SELECT koha, ${burimi} burimi, ref_faqja, utm_medium, utm_campaign, faqja, pajisja, shfletuesi, gjuha, ekrani, nderveproi
-        FROM pxse_hyrjet_burimi ORDER BY koha DESC LIMIT 60`)).rows;
+        FROM pxse_hyrjet_burimi WHERE ${ku} ORDER BY koha DESC LIMIT ${dita ? 1000 : 300}`, arg)).rows;
       const fillimi = (await pool.query("SELECT to_char(MIN(koha) AT TIME ZONE 'Europe/Berlin', 'YYYY-MM-DD') d FROM pxse_hyrjet_burimi")).rows[0].d;
-      res.json({ ok: true, dite, permb, lista, fillimi });
+      res.json({ ok: true, dite, dita, permb, lista, fillimi });
     } catch (e) { res.status(500).json({ error: e.message }); }
   });
 
@@ -295,7 +299,7 @@ module.exports = function (app, pool, iAdmin) {
   app.get('/api/admin/pxse/vizitat', iAdmin, async (req, res) => {
     res.set('Cache-Control', 'no-store');
     try {
-      const n = Math.min(90, Math.max(1, parseInt(req.query.dite, 10) || 14));
+      const n = Math.min(365, Math.max(1, parseInt(req.query.dite, 10) || 14));
       const sot = pxanSot();
       const nga = new Date(Date.parse(sot + 'T12:00:00Z') - (n - 1) * 86400000).toISOString().slice(0, 10);
       const r = (await pool.query(`SELECT to_char(dita, 'YYYY-MM-DD') dita, COUNT(*) FILTER (WHERE i_ri)::int te_rinj, COUNT(*)::int unike, COALESCE(SUM(hapje),0)::int hapje
